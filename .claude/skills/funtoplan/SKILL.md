@@ -104,6 +104,7 @@ kid seat), display_name, avatar, color, role owner/member/kid, points, active, j
 
 ## Recipes
 
+- **Gate a paid extra ($34 lifetime, branch `lifetime-34` until merged; nothing is gated yet):** client `from ... import lifetime` + `if not lifetime.gate("Family premium"): return`; server (api.py) `from . import Lifetime` + `if not Lifetime.unlocked(user): raise ApiError(Lifetime.LOCKED_MESSAGE)`; list it in `PAID` in `server_code/lifetime_config.py`. Free until the App Secret `stripe_secret_key` is set. Admins' sales list: Family -> Settings -> Lifetime sales.
 - **New action:** `a_<name>(p)` (query) or `m_<name>(p, user, me, family)` (mutation) in api.py, register it in QUERIES /
   MUTATIONS, call it with `ftp.run("<name>", payload)` (or `ftp.api` when the form handles errors itself). Raise
   `ApiError("friendly text")` for user errors. Add a server test.

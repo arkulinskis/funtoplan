@@ -26,6 +26,15 @@ Works on phones (bottom tab bar, bottom sheets) and on desktop (side rail, 4-col
 - **Phone calendar link.** "Add to my phone calendar" gives each person a private iCalendar feed (`/cal/<token>.ics`) that Apple Calendar (webcal), Google Calendar or Outlook subscribe to, with an "Only my jobs" switch, Copy and Reset (the old link stops working). Events from a week ago on and every open dated task, with alarms. Free, unlike the paid sync of other family apps.
 - **Who's carrying the load?** A panel on Family: Planned (cards added, repeats not counted) / Did (tasks finished) / Checked (approvals, kids' jobs ticked off) per person over 30 days, the grown-ups' planning split ("Mom 72% · Dad 28%"), and when one grown-up planned 65% or more of at least 6 cards, a nudge with an **Own a job** (or **Hand over a job**) button that opens a weekly task owned end to end. Balanced months get "Nicely shared 🤝".
 
+## Lifetime access ($34)
+
+The shared $34 lifetime gate is wired in (`server_code/Lifetime.py`, `client_code/lifetime.py`, `Dialogs/LifetimeOffer`,
+`Dialogs/LifetimeSales`, wording in `server_code/lifetime_config.py`), but **nothing is gated**: the board, chores,
+chat and brownie points stay free. The planned family premium (more boards and members, themes, history) doesn't exist
+yet; when one is built, gate it as the skill's recipe says and list it in `PAID`. The gate is off until the App Secret
+`stripe_secret_key` is set (`APP_MAKER/money/lifetime/STRIPE_SETUP.md`). The app has no admin page, so admins
+(users.is_admin ticked) get a "Lifetime sales ($34)" row in Family -> Settings.
+
 ## Getting it running in Anvil
 
 1. In the Anvil editor choose **Clone from GitHub** and paste this repository URL. If you already linked this repo to an app, just pull the latest `master`.

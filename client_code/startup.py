@@ -10,4 +10,6 @@ LEGAL_THEME = {"accent": "#cf3b42"}  # colours for the Privacy & Terms page (the
 legal.setup(LEGAL_THEME)
 if ftp.bootstrap():
     legal.refresh_soon()  # Privacy & Terms: reminder bar for signed-in people who haven't accepted the current version
+from . import lifetime  # $34 lifetime gate: free until the App Secret stripe_secret_key is set
+lifetime.handle_return()
 router.start()

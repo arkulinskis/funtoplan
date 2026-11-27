@@ -2,7 +2,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import FamilyTemplate
-from ... import auth, ftp, router, state
+from ... import auth, ftp, lifetime, router, state
 
 
 class Family(FamilyTemplate):
@@ -39,6 +39,7 @@ class Family(FamilyTemplate):
         self.settings_button.visible = owner
         self.family_row.visible = owner
         self.code_row.visible = owner
+        self.lifetime_row.visible = bool(lifetime.status().get("admin"))   # no admin page in this app: the sales list lives here
         if self._code != fam["code"]:
             self._code = fam["code"]
             if not window.FTP.qr(d["qr"], ftp.invite_link()):
@@ -140,6 +141,10 @@ class Family(FamilyTemplate):
                        else "One grown-up plans everything here.")
         ftp.text(d["verdict"], verdict)
         d["verdict"].style.display = "" if verdict else "none"
+
+    def lifetime_sales_click(self, event):
+        from ...Dialogs.LifetimeSales import LifetimeSales
+        alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)
 
     @handle("own_button", "click")
     def own_button_click(self, **event_args):
