@@ -68,10 +68,13 @@ def _txt(value, max_len, required=False, label="Text"):
   return value[:max_len]
 
 
-def _int(value, lo, hi, default=0):
+def _int(value, lo, hi, default=0, label=None):
+  """label: a user-typed number; then a non-number is refused instead of quietly becoming the default."""
   try:
     value = int(value)
   except (TypeError, ValueError):
+    if label and value not in (None, ""):
+      raise ApiError(f"{label} should be a whole number.")
     return default
   return max(lo, min(hi, value))
 
@@ -515,7 +518,7 @@ def m_save_item(p, user, me, family):
   )
   if kind == "task":
     fields["due_date"] = _parse_date(p.get("due_date"))
-    fields["points"] = _int(p.get("points"), 0, 500)
+    fields["points"] = _int(p.get("points"), 0, 500, label="Brownie points")
     fields["recurrence"] = p.get("recurrence") if p.get("recurrence") in RECURRENCES else "none"
     fields["rotate"] = bool(p.get("rotate")) and fields["recurrence"] != "none"
     fields["requires_approval"] = bool(p.get("requires_approval"))
@@ -770,7 +773,7 @@ def m_update_family(p, user, me, family):
     raise ApiError("Only the family owner can change these settings.")
   family.update(
     name=_txt(p.get("name"), 40, True, "Family name"),
-    weekly_goal=_int(p.get("weekly_goal"), 10, 5000, 100),
+    weekly_goal=_int(p.get("weekly_goal"), 10, 5000, 100, label="Weekly goal"),
   )
   return {}
 
@@ -791,8 +794,8 @@ def _release(member, family):
     try:
       for link in table.search(member=member):
         link.delete()
-    except Exception:
-      pass  # before the schema is accepted
+    except Exception as e:  # before the schema is accepted (the feed also refuses inactive members)
+      print("cal link release failed: %r" % (e,))
 
 
 def m_add_kid(p, user, me, family):
@@ -853,7 +856,7 @@ def _cal_table():
   """The cal_links table, or None until the user has accepted the new schema in the Anvil editor."""
   try:
     return getattr(app_tables, "cal_links")
-  except Exception:
+  except AttributeError:
     return None
 
 

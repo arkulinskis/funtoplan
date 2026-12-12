@@ -87,12 +87,15 @@
     }, function () { onFail('Camera not available. Type the code instead.'); });
   };
 
+  /* Resolves true when the text reached the clipboard, false when the browser refused. */
   FTP.copy = function (text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    }
     return new Promise(function (resolve) {
-      var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
-      try { document.execCommand('copy'); } catch (e) { /* ignore */ }
-      t.remove(); resolve();
+      var t = document.createElement('textarea'), ok = false; t.value = text; document.body.appendChild(t); t.select();
+      try { ok = !!document.execCommand('copy'); } catch (e) { ok = false; }
+      t.remove(); resolve(ok);
     });
   };
 })();

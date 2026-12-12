@@ -76,7 +76,9 @@ class CalLink(CalLinkTemplate):
 
     @handle("copy_button", "click")
     def copy_button_click(self, **event_args):
-        window.FTP.copy(self._url())
+        if window.FTP.copy(self._url()) is False:
+            state.toast("Couldn't copy. Select the link and copy it by hand.")
+            return
         state.toast("Link copied. Paste it into your calendar app's “subscribe” box.")
 
     @handle("reset_button", "click")

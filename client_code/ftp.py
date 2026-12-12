@@ -744,7 +744,9 @@ def ask(title, text, ok, danger=False):
 
 
 def copy_link():
-    window.FTP.copy(invite_link())
+    if window.FTP.copy(invite_link()) is False:
+        state.toast("Couldn't copy. Press and hold the link to copy it: " + invite_link())
+        return
     state.toast("Invite link copied")
 
 

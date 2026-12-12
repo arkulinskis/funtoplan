@@ -176,7 +176,7 @@ def build_ics(family, member, mine=False, now=None):
 def _table():
     try:
         return getattr(app_tables, "cal_links")
-    except Exception:
+    except AttributeError:
         return None
 
 
@@ -195,7 +195,8 @@ def find_link(token):
         return None
     try:
         rows = list(table.search(token=token))
-    except Exception:
+    except Exception as e:
+        print("cal feed lookup failed: %r" % (e,))
         return None
     if len(rows) != 1:
         return None
