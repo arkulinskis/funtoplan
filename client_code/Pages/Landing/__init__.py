@@ -5,6 +5,8 @@ from ... import ftp, state
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
 YT_VIDEO = "qWP3bxxPTWE"
+# The step-by-step how-to video (APP_MAKER/youtube/watch_both.py), the second frame in the Watch section.
+YT_HOWTO = "1pzPE9DrlPw"
 
 
 class Landing(LandingTemplate):
@@ -24,6 +26,7 @@ class Landing(LandingTemplate):
             self.dom_nodes["final_h"].textContent = "Your family is waiting."
             self.dom_nodes["final_p"].textContent = "Create an account or log in, pick an avatar, and you're on the board."
         self.dom_nodes["yt_cover"].addEventListener("click", self._play)
+        self.dom_nodes["yt_cover_howto"].addEventListener("click", self._play_howto)
 
     def _play(self, event):
         self.dom_nodes["yt_frame"].innerHTML = (
@@ -31,6 +34,11 @@ class Landing(LandingTemplate):
             'title="Fun To Plan video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" '
             'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>')
 
+    def _play_howto(self, event):
+        self.dom_nodes["yt_frame_howto"].innerHTML = (
+            '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_HOWTO + '?autoplay=1&rel=0&playsinline=1" '
+            'title="Fun To Plan how-to video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" '
+            'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>')
     @handle("theme_button", "click")
     def theme_button_click(self, **event_args):
         ftp.toggle_theme()
