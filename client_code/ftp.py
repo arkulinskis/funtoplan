@@ -32,6 +32,7 @@ COLS = [("todo", "To do"), ("doing", "In progress"), ("review", "Review"), ("don
 RECUR = {"none": "Never", "daily": "Daily", "weekdays": "Weekdays", "weekly": "Weekly", "biweekly": "Every 2 weeks",
          "monthly": "Monthly"}
 DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+DOW_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 PRI = {"high": 0, "normal": 1, "low": 2}
 
@@ -304,10 +305,27 @@ def invite_link():
 
 
 # ------------------------------------------------------------------ server
+def zone_name():
+    try:
+        return str(window.Intl.DateTimeFormat().resolvedOptions().timeZone or "")
+    except Exception:
+        return ""
+
+
+def guest(action, payload=None, quiet=False):
+    """The pages without an account (sitter, gift list, kitchen tablet): ftp_guest checks the link's token itself."""
+    caller = anvil.server.call_s if quiet else anvil.server.call
+    res = json.loads(caller("ftp_guest", action, json.dumps(payload or {})))
+    if not res.get("ok"):
+        raise ApiError(res.get("error") or "Something went wrong.", res.get("code") or "error")
+    return res["data"]
+
+
 def api(action, payload=None, quiet=False):
     p = dict(payload or {})
     p["_today"] = today_str()
     p["_tz"] = jsdate().getTimezoneOffset()
+    p["_zone"] = zone_name()
     caller = anvil.server.call_s if quiet else anvil.server.call
     res = json.loads(caller("ftp_api", action, json.dumps(p)))
     if not res or not res.get("ok"):
@@ -365,6 +383,20 @@ def unlisten(fn):
         S["listeners"].remove(fn)
 
 
+def follow(form):
+    """Redraw a page (form.refresh) whenever the board changes, for as long as it is on the screen."""
+    form.add_event_handler("show", lambda **e: listen(form.refresh))
+    form.add_event_handler("hide", lambda **e: unlisten(form.refresh))
+
+
+def not_ready():
+    """A friendly note while the app's new tables are still missing (before the owner accepted the update)."""
+    if x().get("ready"):
+        return None
+    from . import dom
+    return dom.empty("🧲", "This part is almost ready. The board works as usual meanwhile.")
+
+
 def handle_error(e):
     """Expected problems: signed out elsewhere, session expired, not on a board any more, card deleted."""
     code = getattr(e, "code", None)
@@ -382,7 +414,25 @@ def handle_error(e):
         set_board(None)
         router.go("start")
         return
+    if code == "paid":
+        from . import lifetime
+        lifetime.offer(str(e).split(" is part of")[0] if " is part of" in str(e) else None)
+        return
     state.toast(str(e) or "Something went wrong.", "error")
+
+
+def x():
+    """The home part of the board (door list, plan, links, two homes, birthdays): server_code/home_api.extras."""
+    s = S["st"]
+    return loose((s.get("x") if s else None) or {"ready": False})
+
+
+def do(action, payload=None, say=None):
+    """run() + a short note when it worked."""
+    r = run(action, payload)
+    if r is not None and say:
+        state.toast(say)
+    return r
 
 
 def run(action, payload=None):
@@ -398,6 +448,14 @@ def run(action, payload=None):
         raise
     apply(data)
     return data
+
+
+def test_hook():
+    """FTP.call(action, json) -> json for tools/ui/seed.js: the same ftp_api every button uses (the server checks it all)."""
+    def call(action, payload="{}"):
+        data = run(str(action), json.loads(str(payload)))
+        return json.dumps(data if data is not None else {"failed": True})
+    window.FTP.call = call
 
 
 def bootstrap():
@@ -425,7 +483,9 @@ def _tick(*args):
         return
     S["syncing"] = True
     try:
-        d = api("sync", {"version": s["version"]}, quiet=True)
+        # a new day (a page left open overnight) needs the board again even when nobody changed anything
+        same_day = (s.get("x") or {}).get("day") in (None, today_str())
+        d = api("sync", {"version": s["version"] if same_day else -1}, quiet=True)
         if not d.get("unchanged"):
             if not d.get("state"):
                 state.toast("You are no longer part of that family board.")
@@ -559,6 +619,40 @@ def item_act(action, iid, el=None, extra=None, detail=False):
     if action == "claim":
         state.toast("It's yours! Go get those brownie points.")
     return d
+
+
+def give(iid, mid):
+    """Put a job on somebody (the fridge door, the meeting page)."""
+    return run("assign", {"id": iid, "member": mid})
+
+
+def share_url(url, title, text):
+    """The phone's share sheet, else the clipboard."""
+    if can_share():
+        try:
+            window.navigator.share({"title": title, "text": text, "url": url})
+            return
+        except Exception:
+            return
+    copy_text(url)
+
+
+def copy_text(text):
+    if window.FTP.copy(text) is False:
+        state.toast("Couldn't copy. Press and hold the link to copy it: " + text)
+    else:
+        state.toast("Copied")
+
+
+def link_url(kind, token):
+    loc = window.location
+    return loc.origin + loc.pathname + "#" + kind + "/" + token
+
+
+def day_text(iso, long=False):
+    """'2027-01-14' -> 'Thu 14 Jan' (or 'Today')."""
+    d = parse_ymd(iso)
+    return fmt_day(d) if not long else "%s %d %s" % (DOW_LONG[d.getDay()], d.getDate(), MON[d.getMonth()])
 
 
 def reject(iid):

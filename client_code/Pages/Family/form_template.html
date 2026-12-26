@@ -34,21 +34,16 @@
         </section>
 
         <section class="section">
-          <div class="section-head"><h2 class="section-title">Who's carrying the load?</h2><span class="sp"></span><span class="small muted b">last 30 days</span></div>
-          <div class="neu share">
-            <div class="share-key small muted b"><span><i class="sw sw-plan"></i>Planned: cards added</span><span><i class="sw sw-did"></i>Did: tasks finished</span><span><i class="sw sw-chk"></i>Checked: approved or ticked off for a kid</span></div>
+          <div class="section-head"><h2 class="section-title">The work behind the family</h2><span class="sp"></span><span class="small muted b">last 30 days</span></div>
+          <div class="neu hm-form">
+            <p class="small muted">Keeping a family going is many kinds of work, and some of them nobody sees. This is not a score.</p>
             <anvil-component type="RepeatingPanel" name="share_panel" prop:item_template="Fun_To_Plan.Items.ShareRow" prop:role='["share-rows"]'></anvil-component>
-            <div class="share-split" anvil:name="split_box">
-              <div class="small muted b">Planning split between the grown-ups</div>
-              <div class="split-bar" role="img" anvil:dom-node="split_bar"></div>
-              <div class="b" anvil:dom-node="split_text"></div>
-            </div>
+            <p class="b" anvil:dom-node="kids_line"></p>
             <div class="share-note" anvil:name="note_box">
               <p anvil:dom-node="note_text"></p>
-              <div class="small" anvil:dom-node="note_sub">Owning a job means all of it: noticing, planning and doing.</div>
+              <div class="small">Owning a job means all of it: noticing, planning and doing.</div>
               <anvil-component type="Button" name="own_button" prop:text="Own a job" prop:role='["btn", "btn-sm", "btn-dark", "ic-hand"]'></anvil-component>
             </div>
-            <div class="share-verdict b" anvil:dom-node="verdict"></div>
           </div>
         </section>
       </div>
@@ -59,6 +54,11 @@
         </section>
 
         <section class="section">
+          <div class="section-head"><h2 class="section-title">For your family</h2></div>
+          <nav class="neu" aria-label="More for your family" anvil:dom-node="tools"></nav>
+        </section>
+
+        <section class="section">
           <div class="section-head"><h2 class="section-title">Settings</h2></div>
           <div class="neu">
             <button type="button" class="setting" anvil:on-dom:click="self.profile_click"><span class="ic-wrap"><i class="ic ic-user"></i></span><div class="sp"><div class="t">Edit my profile</div><div class="s" anvil:dom-node="profile_sub"></div></div></button>
@@ -66,6 +66,8 @@
             <div class="setting"><span class="ic-wrap"><i class="ic ic-moon"></i></span><div class="sp"><div class="t" id="night-t">Night mode</div><div class="s">The fridge after dark</div></div>
               <button type="button" class="toggle" role="switch" aria-labelledby="night-t" anvil:name="night_toggle" anvil:on-dom:click="self.night_click"></button></div>
             <button type="button" class="setting" anvil:name="code_row" anvil:on-dom:click="self.code_click"><span class="ic-wrap"><i class="ic ic-refresh"></i></span><div class="sp"><div class="t">New join code</div><div class="s">Old QR codes and links stop working</div></div></button>
+            <button type="button" class="setting" anvil:name="unlock_row" anvil:on-dom:click="self.unlock_click"><span class="ic-wrap"><i class="ic ic-starf"></i></span><div class="sp"><div class="t">Family unlock</div><div class="s" anvil:dom-node="unlock_sub"></div></div></button>
+            <button type="button" class="setting" anvil:name="sales_row" anvil:on-dom:click="self.sales_click"><span class="ic-wrap"><i class="ic ic-trophy"></i></span><div class="sp"><div class="t">Lifetime sales</div><div class="s">Purchases and refunds</div></div></button>
             <button type="button" class="setting" data-lk-open="overview"><span class="ic-wrap"><i class="ic ic-shield"></i></span><div class="sp"><div class="t">Privacy &amp; Terms</div><div class="s">Your data, your rights, the rules</div></div></button>
             <button type="button" class="setting danger" anvil:on-dom:click="self.leave_click"><span class="ic-wrap"><i class="ic ic-logout"></i></span><div class="sp"><div class="t">Leave family</div><div class="s">Your cards stay on the board</div></div></button>
             <button type="button" class="setting" anvil:on-dom:click="self.logout_click"><span class="ic-wrap"><i class="ic ic-logout"></i></span><div class="sp"><div class="t">Log out</div><div class="s" anvil:dom-node="email"></div></div></button>

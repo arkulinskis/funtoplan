@@ -2,13 +2,12 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import FamilyTemplate
-from ... import auth, ftp, router, state
+from ... import auth, dom, ftp, lifetime, router, state
 
 
 class Family(FamilyTemplate):
     """The family (#family): invite (QR code, the code as fridge magnets, seats, copy / share / big QR, Add a kid),
-    the brownie leaderboard (7 days / all time podium), who's carrying the load (Planned / Did / Checked, the
-    planning split, "Own a job"), members (kid seats can be edited; the owner can remove people) and settings
+    the brownie leaderboard (7 days / all time podium), the work behind the family by kind ("Own a job"), members (kid seats can be edited; the owner can remove people) and settings
     (profile, family settings, night mode, new join code, Privacy & Terms, leave, log out)."""
 
     def __init__(self, args=(), **properties):
@@ -83,68 +82,70 @@ class Family(FamilyTemplate):
         ftp.text(d["email"], (state.me() or {}).get("email"))
         self._night()
         self._share(m, spots)
+        self._tools()
         ftp.text(d["foot"], "Fun To Plan · made for families of 2–4 · board " + fam["code"])
 
     def _share(self, m, spots):
-        """Who's carrying the load (last 30 days): Planned / Did / Checked per seat, the grown-ups' planning split,
-        and a nudge to own a whole job when one grown-up plans 65% or more of at least 6 cards."""
+        """The work behind the family (last 30 days), by kind of work instead of by person: planning, arranging, reminding,
+        doing, checking. Reminding counts too: it is work nobody sees. Children's jobs get their own sentence and are
+        never set beside a grown-up's. When one grown-up holds nearly all the planning, it offers to hand over a job."""
         d = ftp.loose(self.dom_nodes)
         sh = ftp.load_share(30)
+        x = ftp.x()
         rows, split, total = sh["rows"], sh["split"], sh["total"]
-        top = max([max(row["planned"], row["did"], row["checked"]) for row in rows] + [1])
-        self.share_panel.items = [{"row": row, "max": top} for row in rows]
-        many = len(split) >= 2
-        self.split_box.visible = many and total > 0
+        big = [r for r in rows if not ftp.is_kid(r["m"])]
+        kinds = [("Planned", "Thought of it and wrote the card", [(r["m"], r["planned"]) for r in big])]
+        if x.get("ready"):
+            kinds.append(("Arranged", "Dinners, drives, door list, notes for sitters", [(r["m"], x["arranged"].get(r["m"]["id"], 0)) for r in big]))
+            kinds.append(("Reminded", "Asked somebody, or told a child again", [(r["m"], x["sent"].get(r["m"]["id"], 0)) for r in big]))
+        kinds.append(("Did", "Finished a job", [(r["m"], r["did"]) for r in big]))
+        kinds.append(("Checked", "Looked at a job and said yes", [(r["m"], r["checked"]) for r in big]))
+        self.share_panel.items = [{"title": a, "sub": b, "pairs": c} for a, b, c in kinds]
+        done = ["%s finished %s" % (r["m"]["name"], ftp.plural(r["did"], "job")) for r in rows if ftp.is_kid(r["m"]) and r["did"]]
+        ftp.text(d["kids_line"], (". ".join(done) + ". Well done!") if done else "")
+        d["kids_line"].style.display = "" if done else "none"
         self.note_box.visible = False
         self._own = ftp.loose(None)
-        verdict = ""
-        if many and total > 0:
-            bar = d["split_bar"]
-            bar.textContent = ""
-            parts = []
-            for pair in split:
-                gm, n = pair[0], pair[1]
-                parts.append("%s %d%%" % (gm["name"], int(round(n * 100.0 / total))))
-                if n:
-                    seg = window.document.createElement("i")
-                    seg.style.width = "%.1f%%" % (n * 100.0 / total)
-                    seg.style.setProperty("--c", gm["color"] or "#3a7be0")
-                    bar.appendChild(seg)
-            ftp.text(d["split_text"], " · ".join(parts))
-            bar.setAttribute("aria-label", "Planning split: " + ", ".join(parts))
+        if len(split) >= 2 and total >= 6:
             heavy = max(split, key=lambda pair: pair[1])
-            if total >= 6 and heavy[1] >= 0.65 * total:
+            if heavy[1] >= 0.65 * total:
                 self.note_box.visible = True
                 today = ftp.today_str()
                 if heavy[0]["id"] == m["id"]:
                     other = min([pair for pair in split if pair[0]["id"] != m["id"]], key=lambda pair: pair[1])[0]
-                    ftp.text(d["note_text"], "You planned %d of %d cards. Planning is work too. Hand a whole job to %s?"
-                             % (heavy[1], total, other["name"]))
+                    ftp.text(d["note_text"], "Most of the planning is with you right now. Would it help to hand a whole job over?")
                     self.own_button.text = "Hand over a job"
                     self._own = {"assignee": other["id"], "recurrence": "weekly", "due": today,
                                  "notes": "%s owns it end to end: notice, plan, do." % other["name"],
                                  "hint": "A whole job for %s: they notice it, plan it and do it, every week." % other["name"]}
                 else:
-                    ftp.text(d["note_text"], "%s planned %d of %d cards. Planning is work too. Want to own a whole job?"
-                             % (heavy[0]["name"], heavy[1], total))
+                    ftp.text(d["note_text"], "Most of the planning is in one pair of hands right now. Want to own a whole job?")
                     self.own_button.text = "Own a job"
                     self._own = {"assignee": m["id"], "recurrence": "weekly", "due": today,
                                  "notes": "You own it end to end: notice, plan, do.",
                                  "hint": "Your job from start to finish: you notice it, plan it and do it, every week."}
-            elif total >= 6:
-                verdict = "Nicely shared 🤝"
-            else:
-                verdict = "Too early to tell: %s planned so far." % ftp.plural(total, "card")
-        elif not many:
-            verdict = ("Only one grown-up plans here. Invite your partner to share the planning." if spots > 0
-                       else "One grown-up plans everything here.")
-        ftp.text(d["verdict"], verdict)
-        d["verdict"].style.display = "" if verdict else "none"
 
     @handle("own_button", "click")
     def own_button_click(self, **event_args):
         if self._own:
             ftp.open_editor(None, "task", self._own)
+
+    def _tools(self):
+        box = ftp.loose(self.dom_nodes)["tools"]
+        if not box.firstChild:
+            dom.fill(box, [dom.h("a", "setting", dom.h("span", "ic-wrap hm-emoji", pic, aria_hidden="true"), dom.h("div", "sp", dom.h("div", "t", t), dom.h("div", "s", sub)), href="#" + page)
+                           for page, pic, t, sub in router.TOOLS])
+        pay = lifetime.gate_on()
+        self.unlock_row.visible = pay
+        ftp.text(self.dom_nodes["unlock_sub"], "Unlocked for everyone here. Thank you!" if ftp.x().get("unlocked") else "$%s once for the whole family: kitchen tablets and gift lists for relatives" % lifetime.status().get("price"))
+        self.sales_row.visible = bool(lifetime.status().get("admin"))
+
+    def unlock_click(self, event):
+        lifetime.offer()
+
+    def sales_click(self, event):
+        from ...Dialogs.LifetimeSales import LifetimeSales
+        alert(LifetimeSales(), buttons=[], large=True, role="app-dialog")
 
     @handle("kid_button", "click")
     def kid_button_click(self, **event_args):

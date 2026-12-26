@@ -15,8 +15,7 @@ class Start(StartTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         email = (state.me() or {}).get("email") or ""
-        guess = re.sub(r"[._-]+", " ", email.split("@")[0]).title()[:24]
-        self.picker.set_profile(guess, ftp.AVATARS[random.randint(0, 7)], ftp.COLORS[0])
+        self.picker.set_profile("", ftp.AVATARS[random.randint(0, 7)], ftp.COLORS[0])
         ftp.text(self.dom_nodes["signed_as"], "Signed in as " + email)
         state.set_control_attr(self.code_box, "maxlength", 6)
         state.set_control_attr(self.code_box, "autocomplete", "off")

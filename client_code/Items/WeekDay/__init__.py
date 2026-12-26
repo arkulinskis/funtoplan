@@ -26,6 +26,8 @@ class WeekDay(WeekDayTemplate):
         d["body"].setAttribute("id", "wk-" + it["date"])
         d["toggle"].setAttribute("aria-controls", "wk-" + it["date"])
         d["toggle"].setAttribute("aria-expanded", "true" if it["open"] else "false")
+        ftp.text(d["line"], it.get("line"))
+        d["line"].style.display = "" if it.get("line") else "none"
         self.entry_panel.items = entries
         self.free.visible = not entries
         self.add_button.text = "Add on %s %d %s" % (it["dow"], it["num"], it["mon"])

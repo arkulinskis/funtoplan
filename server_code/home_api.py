@@ -613,7 +613,7 @@ def _weather(pr, refresh=True):
   age = (A._now() - datetime.fromisoformat(c["at"])).total_seconds() if c.get("at") else None
   if refresh and (age is None or age > (600 if c.get("failed") else 3600)):
     try:
-      r = anvil.http.request(FORECAST + "?latitude=%s&longitude=%s&timezone=auto&forecast_days=7&daily=weather_code,temperature_2m_max,"
+      r: Any = anvil.http.request(FORECAST + "?latitude=%s&longitude=%s&timezone=auto&forecast_days=7&daily=weather_code,temperature_2m_max,"
                              "temperature_2m_min,precipitation_probability_max" % (pr["lat"], pr["lon"]), json=True, timeout=4)
       d = r["daily"]
       days = {t: {"code": d["weather_code"][i], "max": round(d["temperature_2m_max"][i]), "min": round(d["temperature_2m_min"][i]),
@@ -639,7 +639,7 @@ def a_town(p):
     if len(name) < 2:
       raise A.ApiError("Type the name of your town.")
     try:
-      r = anvil.http.request(GEO + "?count=1&language=en&format=json&name=" + anvil.http.url_encode(name), json=True, timeout=8)
+      r: Any = anvil.http.request(GEO + "?count=1&language=en&format=json&name=" + anvil.http.url_encode(name), json=True, timeout=8)
       found = (r.get("results") or [None])[0]
     except Exception as e:
       print("geocode failed: %r" % (e,))

@@ -10,7 +10,7 @@
     may: 5, mai: 5, jun: 6, juin: 6, june: 6, jul: 7, juil: 7, juillet: 7, july: 7, aug: 8, aout: 8, august: 8, sep: 9, sept: 9, septembre: 9, september: 9,
     oct: 10, octobre: 10, october: 10, nov: 11, novembre: 11, november: 11, dec: 12, decembre: 12, december: 12 };
   var DOW = { sunday: 0, sun: 0, dimanche: 0, monday: 1, mon: 1, lundi: 1, tuesday: 2, tues: 2, tue: 2, mardi: 2, wednesday: 3, wed: 3, mercredi: 3,
-    thursday: 4, thurs: 4, thu: 4, jeudi: 4, friday: 5, fri: 5, vendredi: 5, saturday: 6, sat: 6, samedi: 6 };
+    thursday: 4, thurs: 4, thu: 4, jeudi: 4, lun: 1, mer: 3, jeu: 4, ven: 5, vend: 5, dim: 0, friday: 5, fri: 5, vendredi: 5, saturday: 6, sat: 6, samedi: 6, sam: 6 };
   var M = Object.keys(MON).sort(function (a, b) { return b.length - a.length; }).join('|');
   var W = Object.keys(DOW).sort(function (a, b) { return b.length - a.length; }).join('|');
   function flat(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }   // same length per letter for é, è, û ...
@@ -24,7 +24,7 @@
 
   /* ------------------------------------------------ dates and times in one sentence */
   function dates(sentence, today) {
-    var f = flat(sentence), out = [], taken = [], m, re;
+    var f = flat(sentence).replace(new RegExp('\\b[li|]er(?=\\s+(?:' + M + ')\\b)', 'g'), '1er'), out = [], taken = [], m, re;   // a photo reads "1er" as "ler"
     function free(i, n) { return !taken.some(function (t) { return i < t[1] && i + n > t[0]; }); }
     function put(i, n, x) { if (free(i, n)) { taken.push([i, i + n]); x.at = i; x.len = n; out.push(x); } }
     var ty = +today.slice(0, 4), wd = '(?:\\b(' + W + ')\\b\\.?,?\\s*(?:the\\s+|le\\s+)?)?';
@@ -107,20 +107,24 @@
 
   function blocks(text) {
     var lines = text.replace(/\r/g, '').split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }), out = [], cur = null;
-    lines.forEach(function (l) {
+    var wide = Math.max.apply(null, lines.map(function (l) { return l.length; }).concat([1]));
+    lines.forEach(function (l, n) {
+      if (/^(?:dear|hello|chers?|chères?|bonjour)\b[^.!?]{0,60},$/i.test(l)) { cur = null; return; }
       if (!l || !/[\p{L}\d]/u.test(l)) { cur = null; return; }
       var b = BULLET.test(l);
-      if (b) { cur = { text: l.replace(BULLET, ''), bullet: true }; out.push(cur); return; }
+      if (b) { cur = { text: l.replace(BULLET, ''), bullet: true }; out.push(cur); if (/^\p{Lu}/u.test(lines[n + 1] || '')) cur = null; return; }
       var heading = l.length < 60 && !/[.,;:]$/.test(l) && (l === l.toUpperCase() || !cur);
       if (cur && !cur.closed && !(l === l.toUpperCase() && /\p{L}{4}/u.test(l))) {
         cur.text = /-$/.test(cur.text) ? cur.text.slice(0, -1) + l : cur.text + ' ' + l;
       } else { cur = { text: l, bullet: false, heading: heading }; out.push(cur); }
+      // a photo often loses the blank lines: a short line with a new sentence under it ends its paragraph
+      if (l.length < wide * 0.6 && !/[,;:-]$/.test(l) && /^[\p{Lu}\d-]/u.test(lines[n + 1] || '')) cur.closed = true;
       if (/[:]$/.test(l) || (cur.heading && cur.text === l && l.length < 46 && l === l.toUpperCase())) cur.closed = true;
     });
     return out;
   }
   function sentences(t) {
-    return t.replace(/\b(a|p)\.\s?m\./gi, '$1m').replace(new RegExp('\\b(' + 'jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|janv|févr|avr|juil|déc|mr|mrs|ms|mme|no|st|ste' + ')\\.', 'gi'), '$1')
+    return t.replace(/\b(a|p)\.\s?m\./gi, '$1m').replace(/\b(20\d\d)\s+(?=\p{Lu}\p{Ll}+\s)/gu, '$1. ').replace(new RegExp('\\b(' + 'jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|janv|févr|avr|juil|déc|mr|mrs|ms|mme|no|st|ste|mon|tue|tues|wed|thu|thurs|fri|sat|lun|mer|jeu|ven|vend|sam|dim' + ')\\.', 'gi'), '$1')
       .split(/(?<=[.!?])\s+(?=[\p{Lu}\d"«])/u).map(function (s) { return s.trim(); }).filter(Boolean);
   }
   function title(s, ds, ts, heading) {
@@ -256,6 +260,22 @@
     }
     x.putImageData(im, 0, 0); return c;
   }
+  /* a dark photo is grainy: every point becomes the average of its neighbours before the paper is evened out */
+  function calm(c) {
+    var x = c.getContext('2d'), w = c.width, h = c.height, im = x.getImageData(0, 0, w, h), d = im.data, n = w * h, g = new Float32Array(n), i, sum = 0, rough = 0, k = 0;
+    for (i = 0; i < n; i++) g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+    for (i = 1; i < n - 1; i += 7) { sum += g[i]; rough += Math.min(20, Math.abs(g[i] - (g[i - 1] + g[i + 1]) / 2)); k++; }
+    if (rough / Math.max(1, sum) < 0.012) return c;
+    var t = new Float32Array(n), y, z, pass = rough / sum > 0.03 ? 2 : 1;
+    while (pass--) {
+      for (y = 0; y < h; y++) for (z = 0; z < w; z++) { i = y * w + z; t[i] = (g[z ? i - 1 : i] + 2 * g[i] + g[z < w - 1 ? i + 1 : i]) / 4; }
+      for (y = 0; y < h; y++) for (z = 0; z < w; z++) { i = y * w + z; g[i] = (t[y ? i - w : i] + 2 * t[i] + t[y < h - 1 ? i + w : i]) / 4; }
+    }
+    for (i = 0; i < n; i++) d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = g[i];
+    x.putImageData(im, 0, 0); return c;
+  }
+  /* a photo that is mostly noise can keep the reader busy for minutes: give up kindly */
+  function soon(p) { return new Promise(function (ok, no) { var t = setTimeout(function () { stop(); no(new Error('slow')); }, 60000); p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); }); }); }
   /* how crooked: the angle whose rows alternate most sharply between text and gaps */
   function skew(c) {
     var w = 420, h = Math.max(1, Math.round(c.height * w / c.width)), t = document.createElement('canvas'); t.width = w; t.height = h;
@@ -276,15 +296,20 @@
     step('load', 0);
     var w = await engine(), long = Math.max(img.width, img.height), k = Math.min(2.2, 2300 / long); if (long < 500) k = 2.2;
     var ww = Math.round(img.width * k), hh = Math.round(img.height * k), best = null;
-    async function go(turn) {
-      var c = level(draw(img, ww, hh, turn)), s = skew(c);
-      if (s) c = level(draw(img, ww, hh, turn + s));
-      var r = await w.recognize(c), t = { text: r.data.text, sure: Math.round(r.data.confidence), angle: turn + s, words: (r.data.text.match(/\p{L}{3,}/gu) || []).length };
+    async function go(turn, size) {
+      size = size || 1;
+      var c = level(calm(draw(img, ww * size, hh * size, turn))), s = skew(c);
+      if (s) c = level(calm(draw(img, ww * size, hh * size, turn + s)));
+      var r = await soon(w.recognize(c)), t = { text: r.data.text, sure: Math.round(r.data.confidence), angle: turn + s, words: (r.data.text.match(/\p{L}{3,}/gu) || []).length };
       if (!best || t.sure * Math.min(30, t.words) > best.sure * Math.min(30, best.words)) best = t;
       return t;
     }
     step('read', 0); await go(0);
-    if (best.sure < 55 || best.words < 8) for (var t of [90, 270, 180]) { step('turn', 0); await go(t); if (best.sure >= 70 && best.words >= 8) break; }
+    if (best.sure < 55 || best.words < 8) {        // maybe sideways or upside down: try that on a small copy first
+      var first = best, turn = 0, top = 0;
+      for (var t of [0, 90, 270, 180]) { step('turn', 0); best = null; var q = await go(t, 0.5), v = q.sure * Math.min(30, q.words); if (v > top * 1.15) { top = v; turn = t; } }
+      best = first; if (turn) { step('read', 0); await go(turn); }
+    }
     if (img.close) img.close();
     return best;
   }

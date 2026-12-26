@@ -4,6 +4,7 @@
     <anvil-component type="Button" name="add_button" prop:text="Add" prop:role='["icon-btn", "flat", "ic-plus", "wk-add"]'></anvil-component>
   </div>
   <div class="wk-day-body" anvil:dom-node="body">
+    <div class="hm-wkline" anvil:dom-node="line"></div>
     <anvil-component type="RepeatingPanel" name="entry_panel" prop:item_template="Fun_To_Plan.Items.WeekEntry" prop:role='["wk-list"]'></anvil-component>
     <div class="wk-free" anvil:name="free">Free</div>
   </div>

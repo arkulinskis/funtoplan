@@ -44,7 +44,7 @@
     var data = JSON.parse(json), S = null, handle, calls = fns || {};
     function call(name) { var f = calls[name], a = Array.prototype.slice.call(arguments, 1); if (f) f.apply(null, a); }
     function build(ctx) {
-      var T = ctx.THREE, scene = ctx.scene, cam = ctx.camera, R = ctx.renderer, still = !!ctx.still, port = false;
+      var T = ctx.THREE, scene = ctx.scene, cam = ctx.camera, R = ctx.renderer, still = !!ctx.still, port = false, mid = false;
       R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.NoToneMapping;
       // a small room of soft lamps, only for reflections on enamel, magnets and glass
       var room = new T.Scene(), pm = new T.PMREMGenerator(R); room.background = new T.Color('#8d8a86');
@@ -96,7 +96,7 @@
       function tint() { var d = dark(); enamel.color.set(d ? '#3a4150' : '#f1efea'); key.intensity = d ? 1.75 : 1.9; seam.color.set(d ? '#14161a' : '#4a4640'); }
       var doorMesh = null, W = 9, H = 5;
       function frame0(w, h) {
-        port = w / h < .95; W = port ? 5 : Math.max(8.4, Math.min(11.5, 5.4 * w / h)); H = port ? Math.min(9.4, Math.max(6.2, 5.0 * h / w)) : 5.4;
+        port = w / h < .95; mid = !port && w / h < 1.4; W = port ? 5 : mid ? 6.9 : Math.max(7.6, Math.min(11.5, 5.4 * w / h)); H = port ? Math.min(9.4, Math.max(6.2, 5.0 * h / w)) : mid ? Math.max(5.2, 6.9 * h / w) : 5.4;
         door.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); door.clear();
         var top = port ? .55 : .5, body = slab(W, H - top - .07, .28, .5, .1, enamel), freezer = slab(W, 2.4, .28, .5, .1, enamel), gap = new T.Mesh(new T.PlaneGeometry(W * .97, .7), seam);
         body.position.set(0, -(top + .07) / 2, -.6); freezer.position.set(0, H / 2 - top + 1.2, -.6); gap.position.set(0, H / 2 - top - .03, -.3); door.add(gap, body, freezer);
@@ -112,17 +112,17 @@
         order.forEach(function (id) { var g = notes[id]; if (g && !g.userData.gone) (by[g.userData.n.who || ''] || by['']).push(g); });
         var top = H / 2 - (port ? .55 : .5);
         ps.forEach(function (p, c) {
-          var g = people[p.id], list = by[p.id], u = g.userData, vis = port ? 2 : 3;
+          var g = people[p.id], list = by[p.id], u = g.userData, vis = port || mid ? 2 : 3;
           if (port) {
             var rh = (H - .75 - 1.75) / n; size = Math.min(1.32, rh * .94); u.x = -W / 2 + .62; u.y = top - .1 - rh * (c + .5) + .12; g.scale.setScalar(Math.min(1, rh * .72)); u.zone = [-W / 2, W / 2 - .7, u.y - rh / 2, u.y + rh / 2];
             list.forEach(function (q, k) { place(q, -W / 2 + 1.25 + size * .55 + Math.min(k, vis - 1) * (size + .16) + (k >= vis ? .07 * (k - vis + 1) : 0), u.y - .02 - (k >= vis ? .05 : 0), k, jump); });
           } else {
-            var room = W - 3.3, cw = room / n; size = Math.min(1.36, cw * .86, (H - 2.1) / 2.35); u.x = -W / 2 + .25 + cw * (c + .5); u.y = top - .62; g.scale.setScalar(.92); u.zone = [u.x - cw / 2, u.x + cw / 2, -H / 2, top];
+            var room = W - (mid ? .85 : 3.3), cw = room / n; size = Math.min(1.36, cw * .86, (H - 2.1) / 2.35); u.x = -W / 2 + .25 + cw * (c + .5); u.y = top - .62; g.scale.setScalar(.92); u.zone = [u.x - cw / 2, u.x + cw / 2, -H / 2, top];
             list.forEach(function (q, k) { place(q, u.x + (k % 2 ? .05 : -.04), u.y - .72 - size * .5 - (k < vis - 1 ? k * (size * .93) : (vis - 1) * size * .93 * (list.length > 2 ? .92 : 1) - (k - vis + 1) * .06), k, jump); });
           }
           g.position.set(u.x, u.y, .01);
         });
-        if (port) { jar.position.set(.55, -H / 2 + .38, 0); jar.scale.setScalar(.88); } else { jar.position.set(W / 2 - 1.85, -H / 2 + .72, 0); jar.scale.setScalar(1.18); }
+        if (port) { jar.position.set(.55, -H / 2 + .38, 0); jar.scale.setScalar(.88); } else { jar.position.set(W / 2 - (mid ? 1.5 : 1.85), -H / 2 + (mid ? .42 : .72), 0); jar.scale.setScalar(mid ? .92 : 1.18); }
       }
       function place(g, x, y, k, jump) { var u = g.userData; u.p.set(x, y, .012 + k * .035); g.scale.setScalar(size); u.k = k; if (jump || still) { g.position.copy(u.p); g.rotation.set(0, 0, u.tilt); u.z = 0; } }
       function update(first) {

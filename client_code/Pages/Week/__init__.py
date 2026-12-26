@@ -59,6 +59,19 @@ class Week(WeekTemplate):
         self.people_panel.items = [{"key": "all", "kind": "chip", "on": who == "all", "label": "Everyone"}] + [
             {"key": m["id"], "kind": "chip", "on": who == m["id"], "m": m, "label": m["name"]} for m in ftp.active_members()]
 
+        plan = {(r["day"], r["slot"]): r for r in ftp.x().get("plan") or []}
+        homes = ftp.x().get("homes") or {}
+        hand = {q["day"]: q for q in homes.get("days") or [] if q["handover"]}
+
+        def line(key):
+            din = plan.get((key, "dinner"))
+            cook = ftp.member(din["member"]) if din else None
+            out = []
+            if din:
+                out.append("🍲 %s%s" % (din["text"] or "Dinner", (", " + cook["name"]) if cook else ""))
+            if key in hand:
+                out.append("🏠 to %s%s" % (homes["mine"] if hand[key]["here"] else homes["theirs"], (", " + homes["time"]) if homes["time"] else ""))
+            return "  ".join(out)
         per = {k: [] for k in keys}
         overdue, anytime = [], []
         for it in s["items"]:
@@ -66,7 +79,7 @@ class Week(WeekTemplate):
                 when = ftp.jsdate(it["event_at"])
                 key = ftp.ymd(when)
                 if key in per:  # events are the family's: every filter shows them
-                    per[key].append({"it": it, "time": ftp.fmt_time(when), "order": "0" + ftp.fmt_time(when)})
+                    per[key].append({"it": it, "drive": plan.get((key, "drive:" + it["id"]), {}).get("member"), "time": ftp.fmt_time(when), "order": "0" + ftp.fmt_time(when)})
                 continue
             if it["kind"] != "task" or not (who == "all" or it.get("assignee") == who):
                 continue
@@ -89,7 +102,7 @@ class Week(WeekTemplate):
                 self.open_days[key] = (key == today) if this_week else bool(per[key])
         self.days_panel.items = [{"date": key, "dow": DOW_LONG[days[i].getDay()], "num": days[i].getDate(),
                                   "mon": ftp.MON[days[i].getMonth()], "today": key == today, "past": key < today,
-                                  "open": bool(self.open_days.get(key)), "page": self,
+                                  "open": bool(self.open_days.get(key)), "page": self, "line": line(key),
                                   "entries": sorted(per[key], key=lambda e: e["order"])}
                                  for i, key in enumerate(keys)]
         self.overdue_part.visible = bool(overdue)

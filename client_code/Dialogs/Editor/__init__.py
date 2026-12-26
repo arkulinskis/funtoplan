@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import EditorTemplate
-from ... import ftp, state
+from ... import dom, ftp, pictures, state
 
 PLACEHOLDER = {"task": "Take out the recycling", "event": "Grandma's birthday dinner", "want": "New football for the park"}
 SEGS = {"kind": ("k_", ["task", "event", "want"]), "priority": ("p_", ["low", "normal", "high"]),
@@ -27,6 +27,7 @@ class Editor(EditorTemplate):
         ev = ftp.jsdate(it["event_at"]) if it and it.get("event_at") else next_hour
         self._id = it["id"] if it else None
         self.e: dict = {"kind": it["kind"] if it else (kind if kind in ftp.KIND else "task"),
+                  "picture": (it.get("picture") or "") if it else "",
                   "assignee": it.get("assignee") if it else (pre.get("assignee") or None),
                   "priority": it["priority"] if it else "normal", "points": it["points"] if it else 0,
                   "recurrence": it["recurrence"] if it else (pre.get("recurrence") or "none"),
@@ -63,6 +64,7 @@ class Editor(EditorTemplate):
         none = {"id": "", "name": "Anyone" if k == "task" else "Family", "avatar": "✋" if k == "task" else "👪", "color": "#9aa8b6"}
         self.who_panel.items = [{"key": m["id"] or "-", "kind": "person", "on": (e["assignee"] or "") == m["id"], "m": m}
                                 for m in [none] + ftp.active_members()]
+        self._picture()
         for key, (prefix, values) in SEGS.items():
             for v in values:
                 on = str(e[key]) == v
@@ -85,6 +87,18 @@ class Editor(EditorTemplate):
         today = ftp.jsdate()
         sat = ftp.add_days(today, ((6 - today.getDay() + 7) % 7) or 7)
         return {"today": ftp.ymd(today), "tomorrow": ftp.ymd(ftp.add_days(today, 1)), "weekend": ftp.ymd(sat), "none": ""}
+
+    def _picture(self):
+        """A child who can't read yet sees this picture in the kids' view."""
+        box, kid = ftp.loose(self.dom_nodes)["pic_part"], ftp.member(self.e["assignee"])
+        dom.show(box, self.e["kind"] == "task" and ftp.is_kid(kid))
+        if self.e["kind"] == "task" and ftp.is_kid(kid):
+            now = self.e["picture"]
+            dom.fill(box, dom.h("span", "label", "Picture in the kids' view"), dom.chips([("", pictures.guess(self.title_box.text) + " Automatic")] + [(p, p) for p in pictures.CHOICES], now, self._set_pic, "Picture"))
+
+    def _set_pic(self, k):
+        self.e["picture"] = k
+        self._picture()
 
     def set_click(self, event):
         el = event.currentTarget
@@ -126,7 +140,7 @@ class Editor(EditorTemplate):
             self.title_box.focus()
             return
         p = {"id": self._id, "kind": e["kind"], "title": title, "notes": self.notes_box.text or "",
-             "assignee": e["assignee"] or None, "priority": e["priority"]}
+             "assignee": e["assignee"] or None, "priority": e["priority"], "picture": e["picture"]}
         if e["kind"] == "task":
             p.update(due_date=state.control(self.due_box).value or None, points=e["points"], recurrence=e["recurrence"],
                      rotate=e["rotate"], requires_approval=e["requires_approval"])

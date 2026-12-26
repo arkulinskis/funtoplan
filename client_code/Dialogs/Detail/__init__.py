@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import DetailTemplate
-from ... import ftp, state
+from ... import dom, ftp, state
 
 ACTIONS = ["claim", "start", "unstart", "reject", "reopen", "complete", "approve", "kid"]
 
@@ -107,6 +107,7 @@ class Detail(DetailTemplate):
         self.ack_button.text = ack_label[0] if acked else ack_label[1]
         self.ack_button.role = ["btn", "btn-sm", "pressed", "ic-check"] if acked else ["btn", "btn-sm", "btn-blue", "ic-thumb"]
         self._actions(it, mine)
+        self._extra(it, mine)
         comments = data["comments"] if data else None
         self.comments_wait.visible = comments is None
         self.comments_none.visible = comments == []
@@ -163,7 +164,7 @@ class Detail(DetailTemplate):
         kind, s = it["kind"], it["status"]
         texts = {"start": "Start", "unstart": "Back to to-do", "complete": "Mark done", "reopen": "Reopen", "approve": "Approve"}
         waiting = False
-        kid = ftp.member(it.get("assignee")) if kind == "task" else None
+        kid = ftp.loose(ftp.member(it.get("assignee")) if kind == "task" else None)
         kid = kid if ftp.is_kid(kid) and kid["active"] else None
         open_task = kind == "task" and s in ("todo", "doing")
         if kind == "task":
@@ -207,6 +208,19 @@ class Detail(DetailTemplate):
         kids = ftp.kids() if (open_task and not it.get("assignee")) else []
         self.kid_box.visible = bool(kids)
         self.kid_panel.items = [{"key": k["id"], "kind": "chip", "m": k, "label": k["name"] + " did it"} for k in kids]
+
+    def _extra(self, it, mine):
+        """A gentle reminder (at most every 12 hours) and "not on the kitchen tablet"."""
+        box, x, out = ftp.loose(self.dom_nodes)["extra"], ftp.x(), []
+        who = ftp.member(it.get("assignee"))
+        if x.get("ready"):
+            if it["kind"] == "task" and it["status"] in ("todo", "doing") and who and who["active"] and who["id"] != mine:
+                text = "I reminded %s" % who["name"] if ftp.is_kid(who) else "Ask %s gently" % who["name"]
+                out.append(dom.btn(text, lambda: ftp.do("nudge", {"id": it["id"]}, "Noted. Reminding is work too." if ftp.is_kid(who) else "%s sees it on Today" % who["name"]), "btn btn-sm"))
+            if [k for k in x["links"] if k["kind"] == "tablet"]:
+                hidden = it["id"] in x["tablet"]["hidden"]
+                out.append(dom.btn("Show on the kitchen tablet" if hidden else "Hide from the kitchen tablet", lambda: ftp.do("tablet_save", {"hide": it["id"], "on": not hidden}, "Saved"), "btn btn-sm"))
+        dom.fill(box, out)
 
     # ---- actions
     def _act(self, action, btn, extra=None):

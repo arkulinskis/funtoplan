@@ -25,7 +25,7 @@ class Shell(ShellTemplate):
     def _redraw(self):
         node = anvil.js.get_dom_node(self)
         board = ftp.st()
-        bare = not board or self._page in ("landing", "auth", "start")
+        bare = not board or self._page in ("landing", "auth", "start", "kids") + router.GUEST_PAGES
         node.classList.toggle("bare", bool(bare))
         if bare:
             return

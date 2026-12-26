@@ -12,4 +12,5 @@ if ftp.bootstrap():
     legal.refresh_soon()  # Privacy & Terms: reminder bar for signed-in people who haven't accepted the current version
 from . import lifetime  # one-time unlock: free until the App Secret stripe_secret_key is set
 lifetime.handle_return()
+ftp.test_hook()
 router.start()

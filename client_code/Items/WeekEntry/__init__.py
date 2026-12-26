@@ -27,7 +27,8 @@ class WeekEntry(WeekEntryTemplate):
             note = (person["name"] + "'s turn") if person else "next turn"
         elif it["kind"] == "event":
             ftp.text(d["time"], x.get("time") or "")
-            note = it.get("location") or ""
+            taker = ftp.member(x.get("drive"))
+            note = ", ".join(t for t in (it.get("location") or "", ("%s takes them" % taker["name"]) if taker else "") if t)
         else:
             ftp.text(d["time"], "")
             note = ""
