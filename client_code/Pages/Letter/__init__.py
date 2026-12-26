@@ -137,7 +137,7 @@ class Letter(LetterTemplate):
             dom.fill(self.d["review"], dom.empty("🔎", "No dates, forms or things to bring found."), self._raw(True))
             return
         top = []
-        if self.sure < 70:
+        if self.sure < 90:  # measured: clean photos 94 and up, a lamp shadow 85, handwriting-like type under 80
             top.append(h("div", "notice", "This photo was hard to read. Check every line against the paper, or try again with more light and the letter flat."))
         if self.has_year:
             years = sorted(set(o[:4] for r in rows if r["noyear"] for o in r["options"]))
@@ -163,7 +163,7 @@ class Letter(LetterTemplate):
                                           % ("only you see it" if ftp.x()["photos_who"] == "me" else "all grown-ups here see it", ftp.x()["keep"]["photos"]), False)
             keep = lab
         self.add_btn = dom.btn("Put %d on the fridge" % n, self._save, "btn btn-dark btn-lg", "check")
-        dom.fill(self.d["review"], h("h2", "section-title", "Found in the letter"), h("p", "small muted", "These are suggestions. Nothing is on the board yet."),
+        dom.fill(self.d["review"], h("h2", "section-title", "Found in the letter"), h("p", "small muted", "Suggestions only, nothing is on the board yet. Check each date against its line, and look for anything missing."),
                  top, h("div", "hm-found", cards), keep, h("div", "row wrap", self.add_btn), self._raw(False))
 
     def _raw(self, opened):

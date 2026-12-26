@@ -87,6 +87,9 @@ def main():
     r = run([sys.executable, str(ROOT / "tools" / "testing" / "test_server.py")], timeout=600)
     step("server tests: " + (r.stdout.strip().splitlines() or ["?"])[-1], r.returncode == 0 and "ALL OK" in r.stdout,
          (r.stdout + r.stderr)[-3000:])
+    for name, cmd in (("family pages server tests", [sys.executable, "test_home.py"]), ("lifetime tests", [sys.executable, "test_lifetime.py"]), ("school letter tests", ["node", "test_letter.mjs"])):
+        r = run([cmd[0], str(ROOT / "tools" / "testing" / cmd[1])], timeout=600)
+        step(name, r.returncode == 0 and "ALL OK" in r.stdout, (r.stdout + r.stderr)[-3000:])
     design = pathlib.Path(r"C:\Users\arkvi\Documents\CLAUDE\APP_MAKER\tools\design_check.py")
     if design.exists():  # the design kit's source scan (APP_MAKER/design/README.md): reported, never fails the run
         r = run([sys.executable, "-I", str(design), str(ROOT), "--summary"])

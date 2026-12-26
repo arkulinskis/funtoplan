@@ -82,7 +82,7 @@
       var glass = new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: .06, metalness: 0, transparent: true, opacity: .2, clearcoat: 1, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.6 }), lid = new T.MeshPhysicalMaterial({ color: '#e5484d', roughness: .35, clearcoat: .8 }), wood = new T.MeshStandardMaterial({ color: '#b98559', roughness: .7 }), choc = new T.MeshStandardMaterial({ color: '#5b3a26', roughness: .75 });
       (function () {
         var prof = [[0, 0], [.5, 0], [.58, .05], [.6, .14], [.6, 1.02], [.55, 1.14], [.47, 1.2], [.47, 1.3]].map(function (a) { return new T.Vector2(a[0], a[1]); }), g = new T.Mesh(new T.LatheGeometry(prof, 40), glass); g.position.set(0, .1, .72); g.renderOrder = 3;
-        var l = new T.Mesh(new T.CylinderGeometry(.53, .53, .14, 36), lid); l.position.set(0, 1.44, .72); var sh = slab(1.7, 1.45, .12, .05, .03, wood); sh.rotation.x = -Math.PI / 2; sh.position.set(0, 0, .72); var bk = shadow(2.1, 1.9); bk.position.set(.05, .5, .006);
+        var l = new T.Mesh(new T.CylinderGeometry(.53, .53, .14, 36), lid); l.position.set(0, 1.44, .72); var sh = slab(1.7, 1.45, .12, .05, .03, wood); sh.rotation.x = -Math.PI / 2; sh.position.set(0, 0, .72); var bk = shadow(1.55, 1.5); bk.material.opacity = .4; bk.position.set(.06, .55, .006);
         var t = tape(T, 'brownies'), lab = new T.Mesh(new T.PlaneGeometry(.19 * t.r, .19), new T.MeshBasicMaterial({ map: t.map, transparent: true, toneMapped: false })); lab.position.set(0, .66, 1.34); jar.add(bk, sh, l, lab, g); jar.userData.lid = l; hold.add(jar);
       })();
       var cube = slab(.27, .27, .05, .1, .03, choc).geometry; cube.center();

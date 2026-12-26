@@ -24,7 +24,22 @@ Works on phones (bottom tab bar, bottom sheets) and on desktop (side rail, 4-col
 - **Reopen safety.** Reopening a finished card takes back the points it paid.
 - **This week (`#week`).** A 7-day planner opened from the Board ("Week") and Home ("Week view"): previous / next week, a person filter (Everyone or one person, kids too), what's still open from before, each day's events by time and tasks due that day, faded "↻ Leo's turn" notes for the coming turns of repeating tasks, a + per day that opens the editor with that date, and an Anytime list of undated jobs. Phones stack the days with today open; wide screens show 7 columns.
 - **Phone calendar link.** "Add to my phone calendar" gives each person a private iCalendar feed (`/cal/<token>.ics`) that Apple Calendar (webcal), Google Calendar or Outlook subscribe to, with an "Only my jobs" switch, Copy and Reset (the old link stops working). Events from a week ago on and every open dated task, with alarms. Free, unlike the paid sync of other family apps.
-- **Who's carrying the load?** A panel on Family: Planned (cards added, repeats not counted) / Did (tasks finished) / Checked (approvals, kids' jobs ticked off) per person over 30 days, the grown-ups' planning split ("Mom 72% · Dad 28%"), and when one grown-up planned 65% or more of at least 6 cards, a nudge with an **Own a job** (or **Hand over a job**) button that opens a weekly task owned end to end. Balanced months get "Nicely shared 🤝".
+- **The work behind the family.** A panel on Family lists the kinds of work (planned, arranged, reminded, did, checked) with who did how much of each in 30 days. No totals, no ranking, and children are thanked apart from the grown-ups.
+- **Today as a fridge door.** Home opens with a 3D door of today's notes (`theme/assets/ftp-nd.js`): drag a note onto a person, tick it, and the brownie jar fills. The same list stands beside it as plain text and buttons.
+
+### Family pages (`#letter`, `#leave`, `#kids`, `#meeting`, `#homes`, `#privacy`, `#birthday`, `#babysitter`, `#kitchen`)
+
+- **School letter.** A photo is read on the device (Tesseract.js from this app's own files, English and French, about 8 MB on first use) or the text is pasted. Each date, form and thing to bring is a suggestion beside its line of the letter; unclear dates are asked about. The photo is dropped unless somebody ticks "keep".
+- **Leaving the house.** What each child needs today, from weekdays, single days and words in calendar events. Fresh every morning.
+- **Kids' view.** One picture, one big button, five seconds to undo. A grown-up leaves by holding the corner and solving a sum.
+- **Sunday meeting.** Four steps: look back, who takes whom, dinners, open jobs.
+- **Two homes.** Two boards joined by a code and a confirmation share only the rhythm, the handover and lines shared one by one. Either home can end it, which deletes what was shared. Not a legal record.
+- **Child privacy.** What is stored per child, who sees photos, and when old things are deleted (at the next visit after they fall due). Boards made before this page keep everything until somebody chooses.
+- **Birthday.** Guests by first name, gift ideas, and a link where relatives choose a present without the family or each other seeing who.
+- **Babysitter.** A page without an account that ends at midnight in the family's time zone, with emergency numbers per country (`client_code/helplines.py`, with sources; look them over once a year).
+- **Kitchen tablet.** An always-on page showing only what visitors may read, left with a PIN that the server checks.
+
+The kitchen tablet and the relatives' gift link belong to a one-time family unlock (`server_code/Lifetime.py`); it is off, and everything is free, until a Stripe key is set.
 
 ## Getting it running in Anvil
 
@@ -38,6 +53,7 @@ Works on phones (bottom tab bar, bottom sheets) and on desktop (side rail, 4-col
 | Path | What it does |
 | --- | --- |
 | `server_code/api.py` | All business rules: membership, the 4-seat cap (kid seats included), approvals, points ledger, recurring tasks, chat, calendar links. A single callable, `ftp_api(action, payload_json)`, runs every change inside a transaction. |
+| `server_code/home_api.py` | The family pages: door list, letters, privacy and deletion, two homes, birthdays, and the links for sitters, relatives and tablets (`ftp_guest`). |
 | `server_code/calendar_feed.py` | The private phone-calendar feed: RFC 5545 text at `/cal/<token>.ics` (and `/_/api/cal/<token>.ics`). |
 | `client_code/` | Native Anvil Forms: `startup.py` + `router.py` (addresses `#home`, `#board`, `#week`, `#chat`, `#family` ...), `ftp.py` (the client data layer: one server API, 8-second sync, board rules, week + fair-share maths), `Layouts/Shell`, `Pages/`, `Items/`, `Dialogs/` (bottom sheets on phones), `Components/ProfilePicker`. |
 | `theme/assets/app.css` | The "fridge door" design system (light and night). `ftp-fx.js` is the only JavaScript engine: confetti, invite QR, camera scanner, copy. |
@@ -45,6 +61,17 @@ Works on phones (bottom tab bar, bottom sheets) and on desktop (side rail, 4-col
 | `anvil.yaml` | Services, table schema and the head HTML that loads fonts, the QR library and the assets above. |
 
 All tables are server-only (`client: none`), so a browser can only see and change its own family's board through the server rules.
+
+## Third-party files in `theme/assets`
+
+- `ocr-main.min.js`, `ocr-worker.min.js`, `ocr-core.wasm.js`: [Tesseract.js](https://github.com/naptha/tesseract.js) 7, Apache License 2.0. **Changed here:** one line of the worker joins language codes (`t.code`) instead of their data, so languages can be passed as bytes.
+- `ocr-eng.gz`, `ocr-fra.gz`: Tesseract language data, Apache License 2.0.
+- `nd-three.min.js`: [three.js](https://threejs.org), MIT License.
+- Weather on the kitchen tablet: [Open-Meteo](https://open-meteo.com), only the position of the town that was typed.
+
+## Tests
+
+`python tools/check.py` runs the validator, the server tests and the letter tests. `tools/ui/smoke.js` and `tools/ui/seed.js` + `tools/ui/home_pages.js` click through the running app.
 
 <!-- libraries:start -->
 ## Libraries and outside services

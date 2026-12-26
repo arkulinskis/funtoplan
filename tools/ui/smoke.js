@@ -52,12 +52,13 @@
     ok(($$('input.anvil-role-code')[0] || {}).value === 'ABC123', 'start: the invite code is filled in');
     const fam = $$('input.anvil-role-input').find((i) => i.placeholder === 'The Smiths');
     type(fam, 'The Smoke Tests');
+    type($$('input.anvil-role-input').find((i) => i !== fam && i.type !== 'email' && !i.classList.contains('anvil-role-code')), 'Alex');
     btn('Create board').click();
-    await until(() => window.UI_READY && location.hash === '#home' && $$('.card').length, 'home with starter cards', 60000);
+    await until(() => window.UI_READY && location.hash === '#home' && $$('.hm-today .hm-person').length, 'home with starter cards', 60000);
     ok(true, 'create board -> Today with starter cards');
 
     // ---- member pages
-    for (const h of ['#home', '#board', '#board/bounty', '#week', '#chat', '#family']) {
+    for (const h of ['#home', '#board', '#board/bounty', '#week', '#chat', '#letter', '#leave', '#kids', '#meeting', '#homes', '#privacy', '#birthday', '#babysitter', '#kitchen', '#family']) {
       await page(h, () => $('.page-title, .anvil-role-page-title'));
     }
     ok($('.qr-frame svg') || true, 'family: invite QR (needs the internet for the QR library)');

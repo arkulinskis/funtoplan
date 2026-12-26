@@ -1,6 +1,6 @@
 ---
 name: funtoplan
-description: Context, workflow and recipes for Fun To Plan (funtoplan.com), the user's Anvil family board for up to 4 seats (tasks, events and wants on one board, QR-code join, kid seats without phones, a 7-day Week planner with a private phone-calendar feed, chat, recurring tasks that take turns, bounties, brownie points and a "who's carrying the load" panel), with a "fridge door" look (sticky notes, magnets, washi tape, handwritten headings). Native Anvil Forms. Load this before any feature request, bug fix, restyle or deploy for Fun To Plan.
+description: Context, workflow and recipes for Fun To Plan (funtoplan.com), the user's Anvil family board for up to 4 seats (tasks, events and wants on one board, QR-code join, kid seats without phones, a 7-day Week planner with a private phone-calendar feed, chat, recurring tasks that take turns, bounties, brownie points a school-letter reader, door list, kids' view, Sunday meeting, two homes, birthdays, sitter link, kitchen tablet and child privacy), with a "fridge door" look (sticky notes, magnets, washi tape, handwritten headings). Native Anvil Forms. Load this before any feature request, bug fix, restyle or deploy for Fun To Plan.
 ---
 
 # Fun To Plan: working on the app
@@ -11,8 +11,8 @@ description: Context, workflow and recipes for Fun To Plan (funtoplan.com), the 
 date, priority, brownie-point bounty, optional approval, recurrence with "take turns"), **events** (date, time, place,
 "I'm in") and **wants** (+1). Columns To do → In progress → Review → Done. Chat with an activity feed (`FAM-12` links the
 card), card comments, levels (Rookie → Mythic), weekly family goal, podium, confetti. **This week** (`#week`) shows the
-family week and gives each person a private **calendar feed** for their phone. **Who's carrying the load?** on Family shows
-Planned / Did / Checked per person. A landing page explains it all before log in.
+family week and gives each person a private **calendar feed** for their phone. **The work behind the family** on Family shows
+kinds of work, never a ranking of parents. A landing page explains it all before log in.
 
 **Where it lives:**
 - Repo **github.com/arkulinskis/funtoplan**, branch `master`; Anvil pulls master. Live: **https://funtoplan.com**.
@@ -53,6 +53,10 @@ server_code/api.py         ALL rules. One callable ftp_api(action, payload_json)
                            send_message, update_profile, update_family, regen_code, remove_member, leave_family, add_kid,
                            update_kid), each mutation inside a transaction (_mutate) that bumps the family `version`.
                            Replies {"ok": true, "data"} or {"ok": false, "error", "code"} (ApiError).
+server_code/home_api.py    family pages (letter, door list, plans, privacy + sweep on ordinary visits, two homes, birthdays) and
+                           ftp_guest(action, payload) for links without an account (sitter, gifts, tablet). Rules: a link sends
+                           only what was ticked; the other home gets only the rhythm and lines shared one by one; deletion,
+                           privacy, two homes and sitter pages are never paid. Tests: tools/testing/test_home.py.
 server_code/calendar_feed.py  the phone-calendar feed (RFC 5545) at /cal/<token>.ics (route) + /_/api/cal/<token>.ics
 server_code/AppStatus.py, AdminAccess.py, KeepAlive.py, SchemaCheck.py   APP_MAKER standard (status report, admins, session ping)
 server_code/seo_routes.py, legal_server.py   kit files (APP_MAKER/seo, APP_MAKER/legal-kit): don't edit here

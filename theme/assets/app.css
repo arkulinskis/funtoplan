@@ -1339,7 +1339,7 @@ a.setting { text-decoration: none; color: inherit; }
 .hm-people { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .hm-person h2 { display: flex; align-items: center; gap: 9px; margin: 0; font: 700 25px/1.1 var(--hand); }
 .hm-person h2 small { font: 600 13px/1 var(--font); color: var(--ink-2); margin-left: auto; }
-.hm-cal-ic { --c: var(--m-blue); color: #fff; }
+.hm-cal-ic { --c: var(--m-blue); color: var(--m-blue); }
 .hm-person ul { list-style: none; margin: 4px 0 0; padding: 0; }
 .hm-job { display: flex; align-items: center; gap: 4px; min-height: 44px; border-bottom: 1px solid var(--line); }
 .hm-job:last-child { border-bottom: 0; }
@@ -1578,7 +1578,8 @@ button.hm-day { cursor: pointer; }
   .hm-big { transition: none; }
 }
 @media (max-width: 560px) {
-  .section-head { flex-wrap: wrap; }
+  .section-head, .page-head { flex-wrap: wrap; }
+  .page-head > .sp { flex: 1 1 190px; }
   .member-row { flex-wrap: wrap; gap: 6px 10px; }
   .member-row > .sp { flex: 1 1 60%; }
   .member-row .row { flex-wrap: wrap; }
