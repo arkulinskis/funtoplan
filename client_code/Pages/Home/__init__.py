@@ -110,10 +110,10 @@ class Home(HomeTemplate):
         bounties = ftp.sort_open([it for it in s["items"] if it["kind"] == "task" and it["status"] == "todo"
                                   and not it.get("assignee") and it["points"] > 0])
         ftp.text(d["bounty_count"], len(bounties) or "")
-        self.bounty_panel.items = [{"it": it, "cta": "claim"} for it in bounties[:4]]
+        self.bounty_panel.items = [{"it": it, "cta": "claim"} for it in bounties[:3]]
         self.bounty_empty.visible = not bounties
         events = sorted([it for it in s["items"] if it["kind"] == "event" and ftp.eff(it) == "todo"
-                         and ftp.day_diff(ftp.jsdate(it["event_at"])) <= 14], key=lambda it: it["event_at"])
+                         and 1 <= ftp.day_diff(ftp.jsdate(it["event_at"])) <= 14], key=lambda it: it["event_at"])
         ftp.text(d["event_count"], len(events) or "")
         self.event_panel.items = [{"it": it} for it in events[:4]]
         self.event_empty.visible = not events

@@ -26,6 +26,8 @@ class Kids(KidsTemplate):
             self.kid = ftp.loose(None)
             state.store_set("kids", None)
             ftp.loose(window.document.body).classList.remove("hm-full")
+        else:
+            state.store_set("kids", self.kid["id"])  # also when the page is opened by its address
         ftp.follow(self)
         self.add_event_handler("hide", self._stop)
         self.refresh()
@@ -39,7 +41,7 @@ class Kids(KidsTemplate):
         if self.kid is None:
             self._choose()
             return
-        if self.wait is not None:
+        if self.wait is not None or self.d["body"].querySelector(".hm-sum"):
             return
         self.kid = ftp.loose(ftp.member(self.kid["id"]))
         todo = self._todo()

@@ -12,12 +12,13 @@
   location.hash = '#auth/signup';
   await until(() => window.UI_READY && btn('Create account'), 'sign-up');
   const box = $$('input.anvil-role-input');
-  type(box[0], 'nd' + Date.now() + Math.random().toString(36).slice(2, 6) + '@example.com');
-  type(box[1], 'Hb-' + Math.random().toString(36).slice(2) + '-Kq7');
+  const email = 'nd' + Date.now() + Math.random().toString(36).slice(2, 6) + '@example.com', pw = 'Hb-' + Math.random().toString(36).slice(2) + '-Kq7';
+  type(box[0], email);
+  type(box[1], pw);
   const tick = document.querySelector('.auth input[type=checkbox]'); if (tick && !tick.checked) tick.click();
   btn('Create account').click();
   await until(() => window.UI_READY && location.hash === '#start' && btn('Create board'), 'start page');
-  await call('create_family', { family_name: 'The Rivera family', display_name: 'Alex', avatar: '🦊', color: '#f07c2a', starter: false });
+  await call('create_family', { family_name: 'The Rivera family', display_name: 'Alex', avatar: '🦊', color: '#f07c2a', seed: false });
   let st = (await call('bootstrap')).state;
   const me = st.me;
   await call('add_kid', { display_name: 'Leo', avatar: '🦖', color: '#2fa36b' });
@@ -57,7 +58,7 @@
   await call('home_start', { label: 'Maple Street', kids: ['Leo', 'Maya'] });
   await call('tablet_save', { pin: '2468' });
   st = (await call('bootstrap')).state;
-  window.SEED = { sitter: '#sitter/' + sit.link.token, party: '#birthday/' + party, ids: { me, leo, maya, party } };
+  window.SEED = { login: [email, pw], sitter: '#sitter/' + sit.link.token, party: '#birthday/' + party, ids: { me, leo, maya, party } };
   if (st.x.unlocked) {
     window.SEED.gifts = '#gifts/' + (await call('gift_link', { party })).link.token;
     window.SEED.tablet = '#tablet/' + (await call('tablet_link', { name: 'Kitchen' })).link.token;

@@ -108,7 +108,7 @@ class Birthday(BirthdayTemplate):
             el.focus()
 
     def _guest(self, p, g):
-        return h("div", "hm-row", h("div", "sp", h("b", None, g["name"]), h("div", "small b hm-warn", g["food"]) if g["food"] else None),
+        return h("div", "hm-row hm-guestrow", h("div", "sp", h("b", None, g["name"]), h("div", "small b hm-warn", g["food"]) if g["food"] else None),
                  dom.chips(COMING, g["coming"], lambda v: ftp.run("guest_save", {"party": p["id"], "id": g["id"], "name": g["name"], "food": g["food"], "coming": v}), g["name"] + " is"),
                  h("button", "icon-btn", dom.ic("trash"), aria_label="Remove " + g["name"], on=lambda: ftp.run("guest_save", {"party": p["id"], "id": g["id"], "name": g["name"], "remove": True})))
 

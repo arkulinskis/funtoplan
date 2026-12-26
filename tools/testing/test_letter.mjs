@@ -25,6 +25,7 @@ ok(!read('Swimming on 03/04/2027.').asks.year && read('Swimming on 03/04/2027.')
 ok(read('Swimming on Tuesday 14 January 2027.').items[0].date.warn === 'weekday', 'a weekday that does not fit is pointed out');
 ok(read('Come on Friday at 9 am.').items[0].date.ask === 'weekday', 'a bare weekday is asked about');
 ok(!read('Lunch costs $12.50 for 3/4 of the class.').items.some((i) => i.kind === 'event' && i.date.options[0].endsWith('12-50')), 'prices are not dates');
+{ const got = read('Please return the signed form by\n\n7 May 2027.\n\nPlease bring a packed lunch on 14 May 2027.').items.map(row); ok(got.length === 2 && got[0].endsWith('2027-05-07') && got[1] === 'bring Packed lunch 2027-05-14', 'a gap in the middle of a sentence, and no date inside a title ' + got); }
 ok(read('').items.length === 0 && read('Dear all, thank you!').items.length === 0, 'nothing found is nothing');
 ok(read(T.en1.text).items.every((i) => i.line && i.line.length > 3), 'every suggestion carries its line');
 console.log(bad ? bad + ' FAILED' : 'ALL OK'); process.exit(bad ? 1 : 0);

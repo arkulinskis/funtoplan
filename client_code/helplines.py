@@ -4,7 +4,7 @@ CHECKED = "December 2026"
 # code: (name, [(what, number, when)], [(source name, url)])
 LINES = {
     "CA": ("Canada", [("Police, fire, ambulance", "911", ""), ("Poison centre", "1-844-764-7669", "in Québec: 1-800-463-5060")], [("infopoison.ca", "https://infopoison.ca/")]),
-    "US": ("United States", [("Police, fire, ambulance", "911", ""), ("Poison Help", "1-800-222-1222", "")], [("medlineplus.gov", "https://medlineplus.gov/poisoning.html")]),
+    "US": ("United States", [("Police, fire, ambulance", "911", ""), ("Poison Help", "1-800-222-1222", "")], [("medlineplus.gov", "https://medlineplus.gov/ency/article/001927.htm"), ("poison help", "https://medlineplus.gov/poisoning.html")]),
     "GB": ("United Kingdom", [("Police, fire, ambulance", "999", "112 works too"), ("Medical advice", "111", "not life-threatening")], [("nhs.uk", "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/")]),
     "IE": ("Ireland", [("Police, fire, ambulance", "112", "999 works too"), ("Poisons line", "01 809 2166", "8 am to 10 pm")], [("poisons.ie", "https://www.poisons.ie/")]),
     "FR": ("France", [("All emergencies", "112", ""), ("Ambulance (SAMU)", "15", ""), ("Police", "17", ""), ("Fire", "18", ""), ("By text message", "114", "deaf or hard of hearing")], [("service-public.gouv.fr", "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954")]),

@@ -105,12 +105,14 @@
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function cutWords(s, n) { if (s.length <= n) return s; var c = s.slice(0, n); return c.slice(0, Math.max(c.lastIndexOf(' '), n - 20)).replace(/[\s,;:]+$/, '') + '…'; }
 
+  /* a line that ends on one of these goes on in the next one, whatever gap the photo shows */
+  var OPEN = /(?:^|\s)(?:by|before|on|at|until|from|the|a|an|and|to|of|for|with|is|le|la|les|l'|du|de|des|au|aux|avant|et|à|un|une|pour|avec|dès)$/i;
   function blocks(text) {
     var lines = text.replace(/\r/g, '').split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }), out = [], cur = null;
     var wide = Math.max.apply(null, lines.map(function (l) { return l.length; }).concat([1]));
     lines.forEach(function (l, n) {
       if (/^(?:dear|hello|chers?|chères?|bonjour)\b[^.!?]{0,60},$/i.test(l)) { cur = null; return; }
-      if (!l || !/[\p{L}\d]/u.test(l)) { cur = null; return; }
+      if (!l || !/[\p{L}\d]/u.test(l)) { if (!cur || !OPEN.test(cur.text)) cur = null; return; }
       var b = BULLET.test(l);
       if (b) { cur = { text: l.replace(BULLET, ''), bullet: true }; out.push(cur); if (/^\p{Lu}/u.test(lines[n + 1] || '')) cur = null; return; }
       var heading = l.length < 60 && !/[.,;:]$/.test(l) && (l === l.toUpperCase() || !cur);
@@ -118,7 +120,7 @@
         cur.text = /-$/.test(cur.text) ? cur.text.slice(0, -1) + l : cur.text + ' ' + l;
       } else { cur = { text: l, bullet: false, heading: heading }; out.push(cur); }
       // a photo often loses the blank lines: a short line with a new sentence under it ends its paragraph
-      if (l.length < wide * 0.6 && !/[,;:-]$/.test(l) && /^[\p{Lu}\d-]/u.test(lines[n + 1] || '')) cur.closed = true;
+      if (l.length < wide * 0.6 && !OPEN.test(l) && !/[,;:-]$/.test(l) && /^[\p{Lu}\d-]/u.test(lines[n + 1] || '')) cur.closed = true;
       if (/[:]$/.test(l) || (cur.heading && cur.text === l && l.length < 46 && l === l.toUpperCase())) cur.closed = true;
     });
     return out;
@@ -146,7 +148,7 @@
     var f = flat(s), m = BRING.exec(f);
     var rest = m ? s.slice(m.index + m[0].length) : s;
     rest = rest.replace(/^\s*(?:with (?:them|you|him|her)|avec (?:lui|elle|eux|vous)|en classe|à l'école|to school)?\s*:?\s*/i, '');
-    rest = rest.split(/[.!?](?:\s|$)|\b(?:for the|for their|because|so that|as we|if |pour la|pour le|car |afin|si |on the day|ce jour-là|to school|à l'école|on\s+\u0001)/i)[0];
+    rest = rest.split(/[.!?](?:\s|$)|\b(?:for the|for their|because|so that|as we|if |pour la|pour le|car |afin|si |on the day|ce jour-là|to school|à l'école|(?:on|le|for|pour|by)\s+\u0001|\u0001)/i)[0];
     return rest.split(/\s*[,;•]\s*|\s+(?:and|et|&|ainsi que|as well as)\s+/i).map(function (x) {
       return clean(x.replace(/^\s*(?:and|et|also|a|an|the|their|your|his|her|some|un|une|des|du|de la|de|d'|le|la|les|son|sa|ses|leur|votre|vos)\s+/i, '').replace(/^(?:a|an|their|un|une|d'|d’|l'|l’)\s*(?=\p{L}{3})/iu, function (z) { return /['’]$/.test(z) || /\s$/.test(z) ? '' : z; }));
     }).filter(function (x) { return x.length > 2 && x.length < 60 && /\p{L}{3}/u.test(x); }).slice(0, 10);
@@ -183,7 +185,7 @@
         if (ds.length && !(form || DUE.test(f.slice(Math.max(0, ds[0].at - 26), ds[0].at + 1)))) last = ds[0];
         if (!ds.length && ts.length && evNow && evNow.bi === bi && !evNow.it.time && !form) { evNow.it.time = ts[0].t; evNow.it.line += ' ' + s; }
         if (bring) {
-          var got = things(s);
+          var got = things(ds.slice().sort(function (a, b) { return b.at - a.at; }).reduce(function (t, d) { return t.slice(0, d.at) + '\u0001' + t.slice(d.at + d.len); }, s));
           var d = ds[0] || last;
           if (got.length && !(form && DUE.test(f))) got.forEach(function (t) { add({ kind: 'bring', title: cap(t), date: d || null, time: '', line: s }); });
           if (/:$/.test(b.text) || !got.length) listFor = { date: d || null, bi: bi };

@@ -5,7 +5,7 @@ from ._anvil_designer import MeetingTemplate
 from ... import dom, ftp
 from ...dom import h
 
-STEPS = ["Look back", "Who takes who", "Dinners", "Open jobs"]
+STEPS = ["Look back", "Who takes whom", "Dinners", "Open jobs"]
 MINUTES = 10
 
 

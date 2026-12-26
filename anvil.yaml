@@ -786,7 +786,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
     <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <script defer src="_/theme/ftp-nd.js?v=465bcd1f58"></script>
-    <script defer src="_/theme/ftp-letter.js?v=593bc01653"></script>
+    <script defer src="_/theme/ftp-letter.js?v=1074fa0314"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!-- Prepsto feedback panel (the only feedback channel): every Submit feedback link (data-prepsto-open) opens it -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="dj4ujb9" data-button="false" data-label="Submit feedback" async></script>
@@ -843,7 +843,7 @@ native_deps:
     })();
     </script>
     <link rel="stylesheet" href="_/theme/icons.css?v=3003647187">
-    <link rel="stylesheet" href="_/theme/app.css?v=f438147b3d">
+    <link rel="stylesheet" href="_/theme/app.css?v=3308c6cf74">
     <script src="_/theme/app-kit.js?v=ec9eea5e8c"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
     <script src="_/theme/ftp-fx.js?v=e065413b17"></script>

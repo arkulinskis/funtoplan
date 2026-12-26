@@ -107,7 +107,7 @@ class Tablet(TabletTemplate):
         self.d["body"].classList.remove("off")
         now = p.pop("now", None)
         sig = json.dumps(p, sort_keys=True)
-        if sig != self.sig:
+        if sig != self.sig and not self.d["body"].querySelector(".hm-sum"):  # never under somebody typing the PIN
             self.sig, self.p = sig, p
             self._draw(p)
 
