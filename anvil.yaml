@@ -1,5 +1,465 @@
 allow_embedding: false
 db_schema:
+  family_prefs:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: family
+      target: families
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: tz
+      type: string
+    - admin_ui: {order: 2, width: 160}
+      name: country
+      type: string
+    - admin_ui: {order: 3, width: 160}
+      name: town
+      type: string
+    - admin_ui: {order: 4, width: 160}
+      name: lat
+      type: number
+    - admin_ui: {order: 5, width: 160}
+      name: lon
+      type: number
+    - admin_ui: {order: 6, width: 160}
+      name: weather
+      type: simpleObject
+    - admin_ui: {order: 7, width: 160}
+      name: keep
+      type: simpleObject
+    - admin_ui: {order: 8, width: 160}
+      name: photos_who
+      type: string
+    - admin_ui: {order: 9, width: 160}
+      name: kid_rules
+      type: simpleObject
+    - admin_ui: {order: 10, width: 160}
+      name: tablet
+      type: simpleObject
+    - admin_ui: {order: 11, width: 160}
+      name: counts
+      type: simpleObject
+    - admin_ui: {order: 12, width: 160}
+      name: swept
+      type: datetime
+    server: full
+    title: "Family settings"
+  care_lines:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: family
+      target: families
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: member
+      target: members
+      type: link_single
+    - admin_ui: {order: 2, width: 160}
+      name: kind
+      type: string
+    - admin_ui: {order: 3, width: 160}
+      name: label
+      type: string
+    - admin_ui: {order: 4, width: 160}
+      name: value
+      type: string
+    - admin_ui: {order: 5, width: 160}
+      name: days
+      type: simpleObject
+    - admin_ui: {order: 6, width: 160}
+      name: on_date
+      type: string
+    - admin_ui: {order: 7, width: 160}
+      name: event_word
+      type: string
+    - admin_ui: {order: 8, width: 160}
+      name: at
+      type: string
+    - admin_ui: {order: 9, width: 160}
+      name: pic
+      type: string
+    - admin_ui: {order: 10, width: 160}
+      name: sort
+      type: number
+    - admin_ui: {order: 11, width: 160}
+      name: created
+      type: datetime
+    - admin_ui: {order: 12, width: 160}
+      name: created_by
+      target: members
+      type: link_single
+    server: full
+    title: "Lists for the door and the sitter"
+  leave_ticks:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: family
+      target: families
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: day
+      type: string
+    - admin_ui: {order: 2, width: 160}
+      name: key
+      type: string
+    - admin_ui: {order: 3, width: 160}
+      name: created
+      type: datetime
+    server: full
+    title: "Door list ticks"
+  week_plan:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: family
+      target: families
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: day
+      type: string
+    - admin_ui: {order: 2, width: 160}
+      name: slot
+      type: string
+    - admin_ui: {order: 3, width: 160}
+      name: member
+      target: members
+      type: link_single
+    - admin_ui: {order: 4, width: 160}
+      name: text
+      type: string
+    - admin_ui: {order: 5, width: 160}
+      name: set_by
+      target: members
+      type: link_single
+    - admin_ui: {order: 6, width: 160}
+      name: created
+      type: datetime
+    server: full
+    title: "Week plan: rides, dinners"
+  nudges:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: family
+      target: families
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: item
+      target: items
+      type: link_single
+    - admin_ui: {order: 2, width: 160}
+      name: sender
+      target: members
+      type: link_single
+    - admin_ui: {order: 3, width: 160}
+      name: target
+      target: members
+      type: link_single
+    - admin_ui: {order: 4, width: 160}
+      name: created
+      type: datetime
+    - admin_ui: {order: 5, width: 160}
+      name: seen
+      type: bool
+    server: full
+    title: "Reminders"
+  share_links:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: family
+      target: families
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: kind
+      type: string
+    - admin_ui: {order: 2, width: 160}
+      name: token
+      type: string
+    - admin_ui: {order: 3, width: 160}
+      name: made_by
+      target: members
+      type: link_single
+    - admin_ui: {order: 4, width: 160}
+      name: created
+      type: datetime
+    - admin_ui: {order: 5, width: 160}
+      name: expires
+      type: datetime
+    - admin_ui: {order: 6, width: 160}
+      name: ended
+      type: bool
+    - admin_ui: {order: 7, width: 160}
+      name: config
+      type: simpleObject
+    - admin_ui: {order: 8, width: 160}
+      name: last_open
+      type: datetime
+    server: full
+    title: "Links without an account"
+  letter_photos:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: family
+      target: families
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: item
+      target: items
+      type: link_single
+    - admin_ui: {order: 2, width: 160}
+      name: member
+      target: members
+      type: link_single
+    - admin_ui: {order: 3, width: 160}
+      name: media
+      type: media
+    - admin_ui: {order: 4, width: 160}
+      name: created
+      type: datetime
+    - admin_ui: {order: 5, width: 160}
+      name: created_by
+      target: members
+      type: link_single
+    - admin_ui: {order: 6, width: 160}
+      name: delete_on
+      type: string
+    server: full
+    title: "Kept letter photos"
+  home_links:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: family_a
+      target: families
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: family_b
+      target: families
+      type: link_single
+    - admin_ui: {order: 2, width: 160}
+      name: code
+      type: string
+    - admin_ui: {order: 3, width: 160}
+      name: code_until
+      type: datetime
+    - admin_ui: {order: 4, width: 160}
+      name: status
+      type: string
+    - admin_ui: {order: 5, width: 160}
+      name: label_a
+      type: string
+    - admin_ui: {order: 6, width: 160}
+      name: label_b
+      type: string
+    - admin_ui: {order: 7, width: 160}
+      name: kids
+      type: simpleObject
+    - admin_ui: {order: 8, width: 160}
+      name: pattern
+      type: simpleObject
+    - admin_ui: {order: 9, width: 160}
+      name: proposal
+      type: simpleObject
+    - admin_ui: {order: 10, width: 160}
+      name: created
+      type: datetime
+    - admin_ui: {order: 11, width: 160}
+      name: ended
+      type: datetime
+    server: full
+    title: "Two homes"
+  home_swaps:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: link
+      target: home_links
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: day
+      type: string
+    - admin_ui: {order: 2, width: 160}
+      name: to
+      type: string
+    - admin_ui: {order: 3, width: 160}
+      name: asked_by
+      type: string
+    - admin_ui: {order: 4, width: 160}
+      name: status
+      type: string
+    - admin_ui: {order: 5, width: 160}
+      name: created
+      type: datetime
+    server: full
+    title: "Two homes: changed days"
+  home_shared:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: link
+      target: home_links
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: side
+      type: string
+    - admin_ui: {order: 2, width: 160}
+      name: item
+      target: items
+      type: link_single
+    - admin_ui: {order: 3, width: 160}
+      name: text
+      type: string
+    - admin_ui: {order: 4, width: 160}
+      name: day
+      type: string
+    - admin_ui: {order: 5, width: 160}
+      name: at
+      type: string
+    - admin_ui: {order: 6, width: 160}
+      name: created
+      type: datetime
+    server: full
+    title: "Two homes: shared facts"
+  parties:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: family
+      target: families
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: name
+      type: string
+    - admin_ui: {order: 2, width: 160}
+      name: day
+      type: string
+    - admin_ui: {order: 3, width: 160}
+      name: at
+      type: string
+    - admin_ui: {order: 4, width: 160}
+      name: place
+      type: string
+    - admin_ui: {order: 5, width: 160}
+      name: member
+      target: members
+      type: link_single
+    - admin_ui: {order: 6, width: 160}
+      name: made_by
+      target: members
+      type: link_single
+    - admin_ui: {order: 7, width: 160}
+      name: created
+      type: datetime
+    server: full
+    title: "Birthdays"
+  party_guests:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: party
+      target: parties
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: name
+      type: string
+    - admin_ui: {order: 2, width: 160}
+      name: coming
+      type: string
+    - admin_ui: {order: 3, width: 160}
+      name: food
+      type: string
+    - admin_ui: {order: 4, width: 160}
+      name: created
+      type: datetime
+    server: full
+    title: "Birthday guests"
+  party_gifts:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 160}
+      name: party
+      target: parties
+      type: link_single
+    - admin_ui: {order: 1, width: 160}
+      name: title
+      type: string
+    - admin_ui: {order: 2, width: 160}
+      name: link
+      type: string
+    - admin_ui: {order: 3, width: 160}
+      name: taken
+      type: bool
+    - admin_ui: {order: 4, width: 160}
+      name: claim
+      type: string
+    - admin_ui: {order: 5, width: 160}
+      name: giver
+      type: string
+    - admin_ui: {order: 6, width: 160}
+      name: tell
+      type: bool
+    - admin_ui: {order: 7, width: 160}
+      name: claimed_at
+      type: datetime
+    - admin_ui: {order: 8, width: 160}
+      name: created
+      type: datetime
+    server: full
+    title: "Birthday gift ideas"
+  app_settings:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: key
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: value
+      type: simpleObject
+    indexes: []
+    server: full
+    title: App settings
+  lifetime_purchases:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: user
+      target: users
+      type: link_single
+    - admin_ui: {order: 1, width: 220}
+      name: email
+      type: string
+    - admin_ui: {order: 2, width: 110}
+      name: status
+      type: string
+    - admin_ui: {order: 3, width: 90}
+      name: amount
+      type: number
+    - admin_ui: {order: 4, width: 70}
+      name: currency
+      type: string
+    - admin_ui: {order: 5, width: 200}
+      name: session
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: payment_intent
+      type: string
+    - admin_ui: {order: 7, width: 180}
+      name: created
+      type: datetime
+    - admin_ui: {order: 8, width: 180}
+      name: updated
+      type: datetime
+    - admin_ui: {order: 9, width: 220}
+      name: note
+      type: string
+    indexes: []
+    server: full
+    title: Lifetime purchases
   cal_links:
     client: none
     columns:
@@ -172,6 +632,9 @@ db_schema:
       name: approved_by
       target: members
       type: link_single
+    - admin_ui: {order: 29, width: 120}
+      name: picture
+      type: string
     server: full
     title: Items
   members:
@@ -320,6 +783,8 @@ metadata:
 name: Fun To Plan
 native_deps:
   head_html: |
+    <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
+    <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!-- Prepsto feedback panel (the only feedback channel): every Submit feedback link (data-prepsto-open) opens it -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="dj4ujb9" data-button="false" data-label="Submit feedback" async></script>
@@ -379,7 +844,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/app.css?v=ea15ab8a33">
     <script src="_/theme/app-kit.js?v=ec9eea5e8c"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-    <script src="_/theme/ftp-fx.js?v=34f3298721"></script>
+    <script src="_/theme/ftp-fx.js?v=e065413b17"></script>
     <style>html, body { background: #f1ede4; margin: 0; } html.ui-dark, html.ui-dark body { background: #1e2126; }</style>
 package_name: Fun_To_Plan
 runtime_options:

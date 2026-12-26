@@ -12,6 +12,7 @@ Data model (see anvil.yaml for the full schema):
   messages   - family chat, system activity and per-card comments
   points_log - ledger of every point awarded or revoked
   cal_links  - one private phone-calendar link per seat (token for /cal/<token>.ics, calendar_feed.py)
+Everything around the board (door list, sitter link, tablet, two homes, birthdays, privacy) is in home_api.py.
 """
 
 import calendar
@@ -217,8 +218,7 @@ def _sys(family, actor, text, item=None):
 
 
 def _profile(p, user):
-  email = user["email"] or ""
-  name = _txt(p.get("display_name"), 24) or email.split("@")[0][:24] or "Me"
+  name = _txt(p.get("display_name"), 24) or "Family member"  # never built from the email: others see it
   avatar = _txt(p.get("avatar"), 8) or "🦊"
   color = p.get("color") if COLOR_RE.match(str(p.get("color") or "")) else "#8ecdf2"
   return name, avatar, color
@@ -279,8 +279,17 @@ def _member_dict(m, week_points, done_counts):
   }
 
 
+def picture(row):
+  """The picture small children see on a job (None until the new column is accepted in Anvil)."""
+  try:
+    return row["picture"] or ""
+  except Exception:
+    return ""
+
+
 def _item_dict(r):
   return {
+    "picture": picture(r),
     "id": _mid(r),
     "seq": _n(r["seq"]),
     "key": _key(r),
@@ -323,7 +332,7 @@ def _msg_dict(m):
   }
 
 
-def _state(member, family):
+def _state(member, family, p=None):
   now = _now()
   members = list(app_tables.members.search(family=family))
 
@@ -354,7 +363,9 @@ def _state(member, family):
   ), CHAT_HISTORY))
   msgs.reverse()
 
+  from . import home_api
   return {
+    "x": home_api.extras(member, family, p),
     "version": _n(family["version"]),
     "server_time": _iso(now),
     "me": _mid(member),
@@ -392,7 +403,10 @@ def _detail(family, row):
 
 def a_bootstrap(p):
   user, member, family = _ctx(need_family=False)
-  return {"email": user["email"], "state": _state(member, family) if member else None}
+  if member:
+    from . import home_api
+    home_api.visit(member, family, p)
+  return {"email": user["email"], "state": _state(member, family, p) if member else None}
 
 
 def a_sync(p):
@@ -401,7 +415,9 @@ def a_sync(p):
     return {"email": user["email"], "state": None}
   if p.get("version") == _n(family["version"]):
     return {"unchanged": True}
-  return {"email": user["email"], "state": _state(member, family)}
+  from . import home_api
+  home_api.visit(member, family, p)
+  return {"email": user["email"], "state": _state(member, family, p)}
 
 
 def a_preview_join(p):
@@ -473,6 +489,8 @@ def m_create_family(p, user, me, family):
     role="owner", points=0, active=True, joined=now,
   )
   _sys(family, me, "started the family board 🎉")
+  from . import home_api
+  home_api.on_create(family, p)
   if p.get("seed", True):
     _seed(family, me, p)
   return {}
@@ -499,6 +517,23 @@ def m_join_family(p, user, me, family):
       role="member", points=0, active=True, joined=_now(),
     )
   _sys(family, me, "joined the family 👋")
+  return {}
+
+
+def _set_picture(row, p):
+  if "picture" in p:
+    try:
+      row["picture"] = _txt(p.get("picture"), 8)
+    except Exception as e:  # the column isn't accepted in Anvil yet: the card itself is saved
+      print("picture not stored: %r" % (e,))
+
+
+def m_assign(p, user, me, family):
+  """Hand an open task to somebody (the fridge door: stick the note on a person)."""
+  row = _item(p, family)
+  if row["kind"] != "task" or row["status"] not in ("todo", "doing"):
+    raise ApiError("Only an open task can be handed over.")
+  row.update(assignee=_member_in(family, p.get("member")), updated=_now())
   return {}
 
 
@@ -543,6 +578,7 @@ def m_save_item(p, user, me, family):
     if fields["recurrence"] != "none" and not row["series"]:
       fields["series"] = uuid.uuid4().hex
     row.update(updated=now, **fields)
+    _set_picture(row, p)
     return {"saved": _mid(row)}
 
   row = app_tables.items.add_row(
@@ -551,6 +587,7 @@ def m_save_item(p, user, me, family):
     acks=[], comment_count=0, points_awarded=0, points_to=None, spawned_next=False,
     completed_by=None, completed_at=None, approved_by=None, **fields  # type: ignore  (Anvil's validator can't type these dict-built rows)
   )
+  _set_picture(row, p)
   label = {"task": "a task", "event": "an event", "want": "a want"}[kind]
   extra = f" · {_n(row['points'])} brownie point bounty" if row["points"] else ""
   _sys(family, me, f"added {label} {_key(row)} · {title}{extra}", row)
@@ -579,7 +616,7 @@ def _spawn_next(row, family, today):
   elif assignee is not None and not assignee["active"]:
     assignee = None
   now = _now()
-  app_tables.items.add_row(
+  nxt_row = app_tables.items.add_row(
     family=family, seq=_next_seq(family), kind="task", title=row["title"], notes=row["notes"],
     status="todo", assignee=assignee, created_by=row["created_by"], created=now, updated=now,
     due_date=nxt, event_at=None, location="", link="", priority=row["priority"], points=row["points"],
@@ -588,6 +625,8 @@ def _spawn_next(row, family, today):
     acks=[], comment_count=0, points_awarded=0, points_to=None, spawned_next=False,
     completed_by=None, completed_at=None, approved_by=None,
   )
+  if picture(row):
+    _set_picture(nxt_row, {"picture": picture(row)})
   row["spawned_next"] = True
 
 
@@ -742,6 +781,11 @@ def m_delete_item(p, user, me, family):
       msg["item"] = None
   for log in app_tables.points_log.search(item=row):
     log["item"] = None
+  from . import home_api
+  if home_api.ready():
+    for name in ("nudges", "letter_photos", "home_shared"):
+      for x in getattr(app_tables, name).search(item=row):
+        x.delete()
   key, title = _key(row), row["title"]
   row.delete()
   _sys(family, me, f"deleted {key} · {title}")
@@ -786,6 +830,8 @@ def m_regen_code(p, user, me, family):
 
 
 def _release(member, family):
+  from . import home_api
+  home_api.release(member, family)
   member["active"] = False
   for r in app_tables.items.search(family=family, assignee=member, status=q.any_of("todo", "doing")):
     r["assignee"] = None
@@ -913,6 +959,7 @@ MUTATIONS = {
   "move": (m_move, True),
   "claim": (m_claim, True),
   "ack": (m_ack, True),
+  "assign": (m_assign, True),
   "delete_item": (m_delete_item, True),
   "comment": (m_comment, True),
   "send_message": (m_send_message, True),
@@ -943,7 +990,7 @@ def _mutate(handler, p, need_family):
 
   extra = tables.in_transaction(tx)()
   user, me, family = _ctx(need_family=False)
-  out = {"email": user["email"], "state": _state(me, family) if me else None}
+  out = {"email": user["email"], "state": _state(me, family, p) if me else None}
   out.update(extra)
   if p.get("_detail") and p.get("id") and family is not None and not extra.get("deleted"):
     try:
@@ -960,10 +1007,11 @@ def ftp_api(action, payload_json=None):
     p = json.loads(payload_json) if payload_json else {}
     if not isinstance(p, dict):
       p = {}
-    if action in QUERIES:
-      data = QUERIES[action](p)
-    elif action in MUTATIONS:
-      handler, need_family = MUTATIONS[action]
+    from . import home_api
+    if action in QUERIES or action in home_api.QUERIES:
+      data = (QUERIES.get(action) or home_api.QUERIES[action])(p)
+    elif action in MUTATIONS or action in home_api.MUTATIONS:
+      handler, need_family = MUTATIONS.get(action) or home_api.MUTATIONS[action]
       data = _mutate(handler, p, need_family)
     else:
       raise ApiError(f"Unknown action: {action}")
