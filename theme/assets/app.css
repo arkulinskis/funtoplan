@@ -1590,3 +1590,16 @@ button.hm-day { cursor: pointer; }
 }
 .hm-tinfo > div { position: relative; }
 .hm-tinfo span + .avatar { margin-left: 8px; vertical-align: middle; }
+
+/* the one-time unlock and the sales list (kit dialogs) on this app's paper */
+.anvil-modal-dialog.anvil-role-app-dialog { width: min(480px, calc(100vw - 32px)); max-width: none; margin: 32px auto; }
+.anvil-modal-dialog.anvil-role-app-dialog:has(.lifetime-sales) { width: min(860px, calc(100vw - 32px)); }
+.lifetime-offer, .lifetime-sales { padding: 24px 24px 20px; color: var(--ink); font: 15px/1.5 var(--font); }
+.lifetime-offer .dlg-h, .lifetime-sales .dlg-h { margin: 0 0 14px; font: 700 32px/1.05 var(--hand); }
+.lifetime-offer .ui-stack, .lifetime-sales .ui-stack { display: flex; flex-direction: column; gap: 12px; }
+.lifetime-offer .ui-row, .lifetime-sales .ui-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.lifetime-offer .ui-row.end { justify-content: flex-end; margin-top: 6px; }
+.lifetime-offer .anvil-role-stat-num { font: 700 44px/1 var(--hand); }
+.lifetime-offer .anvil-role-fine-print, .lifetime-sales .anvil-role-fine-print { color: var(--ink-2); font-size: 14px; }
+.lifetime-offer .anvil-role-msg-error, .lifetime-sales .anvil-role-msg-error { color: var(--danger); font-weight: 700; }
+:is(.lifetime-offer, .lifetime-sales) .anvil-role-btn-primary > button { background: var(--chalk); color: var(--on-chalk); border-color: var(--chalk); }
